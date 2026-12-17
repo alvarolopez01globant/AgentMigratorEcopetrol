@@ -1,0 +1,222 @@
+{
+    "properties": {
+        "activities": [
+            {
+                "name": "LK_Get_Metadata_Values",
+                "description": "La actividad LK_Get_Metadata_Values corresponde a un componente de tipo Lookup, cuya función es consultar dinámicamente el contenido completo de la tabla de metadatos especificada como parámetro del pipeline (metadata_table_name). Esta tabla se encuentra ubicada en el entorno del Lakehouse lh_slv_gestion_tierras, correspondiente a la zona Silver del modelo de arquitectura por capas.\n\nLa consulta se realiza utilizando el conector LakehouseTableSource y está configurada para devolver todos los registros disponibles (firstRowOnly: false), lo que permite que el pipeline consuma un conjunto completo de configuraciones, definiciones o entidades a procesar.\n\nEl valor del nombre de la tabla es resuelto dinámicamente en tiempo de ejecución, permitiendo que esta actividad sea reutilizable en múltiples escenarios sin necesidad de redefinir su lógica. La actividad puede ser empleada como punto de partida para iteraciones posteriores (ForEach) o filtros lógicos que definan rutas condicionales en función de los valores almacenados en los metadatos.",
+                "type": "Lookup",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "source": {
+                        "type": "LakehouseTableSource"
+                    },
+                    "firstRowOnly": false,
+                    "datasetSettings": {
+                        "annotations": [],
+                        "linkedService": {
+                            "name": "lh_slv_gestion_tierras",
+                            "properties": {
+                                "annotations": [],
+                                "type": "Lakehouse",
+                                "typeProperties": {
+                                    "workspaceId": "a7f05891-c6be-48d7-bed7-9bcdf0b7cc8d",
+                                    "artifactId": "98de56a4-e83c-4285-8ee7-d99d00cbc466",
+                                    "rootFolder": "Tables"
+                                }
+                            }
+                        },
+                        "type": "LakehouseTable",
+                        "schema": [],
+                        "typeProperties": {
+                            "schema": {
+                                "value": "@pipeline().parameters.param_metadata_schema_name",
+                                "type": "Expression"
+                            },
+                            "table": {
+                                "value": "@pipeline().parameters.param_metadata_table_name",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "name": "FL_Pending_Files_To_Be_Processed",
+                "description": "La actividad FL_Pending_Files_To_Be_Processed corresponde a un componente de tipo Filter, cuya finalidad es identificar de forma dinámica aquellas entidades que aún tienen archivos pendientes por ser procesados en la capa Silver. Esta actividad depende directamente del resultado obtenido en la actividad LK_Get_Metadata_Values, sobre el cual aplica una condición de filtrado específica.\n\nEl conjunto de elementos evaluados corresponde al arreglo completo de metadatos recuperados desde la tabla definida como parámetro del pipeline. La condición implementada —@not(equals(item().UnprocessedFilesSilver, null))— permite seleccionar únicamente aquellas entidades cuyo campo UnprocessedFilesSilver contiene una ruta válida, lo que indica que existen archivos previamente descargados o transformados en Bronze que aún no han sido promovidos o gestionados en Silver.\n\nEsta actividad actúa como punto de control operativo, permitiendo que el pipeline restrinja su ejecución exclusivamente a las entidades con archivos pendientes, evitando reprocesamientos innecesarios y optimizando la eficiencia del flujo. Al retornar únicamente los registros relevantes, esta etapa habilita la ejecución condicional y personalizada de procesos de carga o validación posteriores, basados en la disponibilidad real de archivos a tratar.",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "LK_Get_Metadata_Values",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('LK_Get_Metadata_Values').output.value",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@not(equals(item().UnprocessedFilesSilver, null))",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "FE_Cleansing_Bronze_To_Silver",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "FL_Pending_Files_To_Be_Processed",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('FL_Pending_Files_To_Be_Processed').output.Value",
+                        "type": "Expression"
+                    },
+                    "activities": [
+                        {
+                            "name": "NB_Cleansing_Bronze_To_Silver",
+                            "description": "La actividad NB_Cleansing_Bronze_To_Silver corresponde a un componente de tipo Notebook, encargado de ejecutar el proceso de depuración, transformación y promoción de datos desde la capa Bronze hacia la capa Silver del Lakehouse, en función de los metadatos previamente cargados y de los archivos pendientes identificados.",
+                            "type": "TridentNotebook",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "notebookId": "53e50dfb-d633-40d6-bc74-299d9475a09b",
+                                "workspaceId": "a7f05891-c6be-48d7-bed7-9bcdf0b7cc8d",
+                                "parameters": {
+                                    "source_id": {
+                                        "value": {
+                                            "value": "@item().Id",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "source_primary_key": {
+                                        "value": {
+                                            "value": "@item().SourcePrimaryKey",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "data_loading_behavior": {
+                                        "value": {
+                                            "value": "@item().DataLoadingBehavior",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "unprocessed_files_silver": {
+                                        "value": {
+                                            "value": "@item().UnprocessedFilesSilver",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "cleansing_config_path ": {
+                                        "value": {
+                                            "value": "@concat(pipeline().parameters.param_cleansing_config_base_path, item().SinkFileName, '.yml')",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "metadata_table_name": {
+                                        "value": {
+                                            "value": "@pipeline().parameters.param_metadata_table_name",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "process_name": {
+                                        "value": {
+                                            "value": "@pipeline().PipelineName",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "metadata_schema_name ": {
+                                        "value": {
+                                            "value": "@pipeline().parameters.param_metadata_schema_name",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "silver_schema_name": {
+                                        "value": {
+                                            "value": "@pipeline().parameters.param_silver_schema_name",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "pipeline_name": {
+                                        "value": {
+                                            "value": "@pipeline().PipelineName",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "run_id": {
+                                        "value": {
+                                            "value": "@pipeline().TriggerId",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "parameters": {
+            "param_cleansing_config_base_path": {
+                "type": "string",
+                "defaultValue": "/lakehouse/default/Files/Ecopetrol/Atlas/ArchivosConfiguracion/"
+            },
+            "param_metadata_table_name": {
+                "type": "string",
+                "defaultValue": "atlas_config_metadata"
+            },
+            "param_metadata_schema_name": {
+                "type": "string",
+                "defaultValue": "metadata"
+            },
+            "param_silver_schema_name": {
+                "type": "string",
+                "defaultValue": "gestion_tierras_atlas"
+            },
+            "param_destinatarios": {
+                "type": "string",
+                "defaultValue": "nombre.apellido@domain.com"
+            },
+            "param_remitente": {
+                "type": "string",
+                "defaultValue": "fabric-notify@yourdomain.com"
+            }
+        },
+        "variables": {
+            "var_detalle_error": {
+                "type": "String"
+            }
+        }
+    }
+}

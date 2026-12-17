@@ -1,0 +1,1509 @@
+﻿# Generated with Denodo Platform 9.3.6.
+
+ENTER SINGLE USER MODE;
+# ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+# #######################################
+# FOLDERS
+# #######################################
+CREATE OR REPLACE FOLDER '/01 - Connectivity' DESCRIPTION 'This folder stores the data sources and base views of the project' ;
+
+CREATE OR REPLACE FOLDER '/01 - connectivity/01 - Data Sources' DESCRIPTION 'This folder stores the data sources of the project' ;
+
+CREATE OR REPLACE FOLDER '/01 - connectivity/02 - Base Views' ;
+
+CREATE OR REPLACE FOLDER '/01 - connectivity/02 - base views/synapse' ;
+
+CREATE OR REPLACE FOLDER '/01 - connectivity/02 - base views/synapse/dmpd5' ;
+
+# #######################################
+# RESOURCES
+# #######################################
+# No vault resources
+# #######################################
+# DATASOURCES
+# #######################################
+CREATE OR REPLACE DATASOURCE JDBC ds_synapse
+    FOLDER = '/01 - connectivity/01 - data sources'
+    VAULT_SECRET = 'ECP_DENODO_VIRTUAL_PD_INH\SP-SynapseDenodo-DB-PRD'
+    DRIVERCLASSNAME = 'com.microsoft.sqlserver.jdbc.SQLServerDriver'
+    DATABASEURI = 'jdbc:sqlserver://dsaeuecpprdbigdatafab.database.windows.net:1433;database=DWAEUECPPRDMAIN;authentication=ActiveDirectoryServicePrincipal'
+    USERNAME = FROM_VAULT
+    USERPASSWORD = FROM_VAULT
+    CLASSPATH = 'custom_mssql12-driver'
+    DATABASENAME = 'azuresqldw'
+    DATABASEVERSION = '0_1'
+    FETCHSIZE = 1000
+    VALIDATIONQUERY = 'Select 1'
+    INITIALSIZE = 4
+    MAXIDLE = -1
+    MINIDLE = 0
+    MAXACTIVE = 20
+    EXHAUSTEDACTION = 1
+    TESTONBORROW = true
+    TESTONRETURN = false
+    TESTWHILEIDLE = false
+    TIMEBETWEENEVICTION = -1
+    NUMTESTPEREVICTION = 3
+    MINEVICTABLETIME = 1800000
+    POOLPREPAREDSTATEMENTS = false
+    MAXOPENPREPAREDSTATEMENTS = -1
+    DATA_LOAD_CONFIGURATION (
+        BATCHINSERTSIZE = 200
+    )
+    SOURCECONFIGURATION (
+        delegate_binary_orderby_collation = 'Latin1_General_BIN',
+        delegatescalarfunctionslist = (abs, acos, addday, addhour, addminute, addmonth, addsecond, addweek, addyear, ascii, asin, atan, atan2, case, cast, ceil, char, coalesce, concat, convert_timezone(evaluate_literal), cos, cot, current_date, degrees, div, exp, firstdayofmonth, firstdayofweek, floor, getday, getdayofweek, getdayofyear, getdaysbetween, gethour, getmicrosecond, getmillisecond, getminute, getmonth, getmonthsbetween, getnanosecond, getsecond, getyear, instr, lastdayofmonth, lastdayofweek, len, ln, localtimestamp(evaluate_literal), log, lower, ltrim, mod, mult, nextweekday, now, nullif, pi, position, pow, power, previousweekday, radians, rand, removeaccents, repeat, replace, round, rtrim, sign, sin, sqrt, substr, substring, subtract, sum, tan, textcat, to_date(literal), to_localdate(literal), to_time(literal), to_timestamp(literal), to_timestamptz(literal), trim, trunc, upper),
+        delegateanalyticfunctionslist = (avg, count, cume_dist, dense_rank, first_value, lag, last_value, lead, max, min, ntile, percent_rank, percentile_cont, percentile_disc, rank, row_number, sum)
+    );
+
+# #######################################
+# WRAPPERS
+# #######################################
+CREATE OR REPLACE WRAPPER JDBC "VM_AREA"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_AREA' 
+    OUTPUTSCHEMA (
+        "AREA_KEY" = 'AREA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_AREA_1" = 'COD_AREA_1' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_AREA_1" = 'DESC_AREA_1' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "COD_AREA_2" = 'COD_AREA_2' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_AREA_2" = 'DESC_AREA_2' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "COD_AREA_3" = 'COD_AREA_3' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_AREA_3" = 'DESC_AREA_3' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_AREA' CLUSTER UNIQUE ( 'AREA_KEY' , 'COD_AREA_1' , 'DESC_AREA_1' , 'COD_AREA_2' , 'DESC_AREA_2' , 'COD_AREA_3' , 'DESC_AREA_3' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_AUX_REF_PT_AIS"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_AUX_REF_PT_AIS' 
+    OUTPUTSCHEMA (
+        "PT_KEY" = 'PT_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "AIS_KEY" = 'AIS_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_AUX_REF_PT_AIS' CLUSTER UNIQUE ( 'PT_KEY' , 'AIS_KEY' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_EMPRESA"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_EMPRESA' 
+    OUTPUTSCHEMA (
+        "EMPRESA_KEY" = 'EMPRESA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_EMPRESA" = 'COD_EMPRESA' :'java.lang.String' (OPT) (sourcetypesize='25', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_EMPRESA" = 'DESC_EMPRESA' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_EMPRESA' CLUSTER UNIQUE ( 'EMPRESA_KEY' , 'COD_EMPRESA' , 'DESC_EMPRESA' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_ESTADO_AIS"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_ESTADO_AIS' 
+    OUTPUTSCHEMA (
+        "ESTADO_KEY" = 'ESTADO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_ESTADO" = 'COD_ESTADO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_ESTADO" = 'DESC_ESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "COD_SUBESTADO" = 'COD_SUBESTADO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_SUBESTADO" = 'DESC_SUBESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_ESTADO_AIS' CLUSTER UNIQUE ( 'ESTADO_KEY' , 'COD_ESTADO' , 'DESC_ESTADO' , 'COD_SUBESTADO' , 'DESC_SUBESTADO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_ESTADO_CER"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_ESTADO_CER' 
+    OUTPUTSCHEMA (
+        "ESTADO_KEY" = 'ESTADO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_ESTADO" = 'COD_ESTADO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_ESTADO" = 'DESC_ESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "COD_SUBESTADO" = 'COD_SUBESTADO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_SUBESTADO" = 'DESC_SUBESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_ESTADO_CER' CLUSTER UNIQUE ( 'ESTADO_KEY' , 'COD_ESTADO' , 'DESC_ESTADO' , 'COD_SUBESTADO' , 'DESC_SUBESTADO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_ESTADO_PT"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_ESTADO_PT' 
+    OUTPUTSCHEMA (
+        "ESTADO_KEY" = 'ESTADO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_ESTADO" = 'COD_ESTADO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_ESTADO" = 'DESC_ESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "COD_SUBESTADO" = 'COD_SUBESTADO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_SUBESTADO" = 'DESC_SUBESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_ESTADO_PT' CLUSTER UNIQUE ( 'ESTADO_KEY' , 'COD_ESTADO' , 'DESC_ESTADO' , 'COD_SUBESTADO' , 'DESC_SUBESTADO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_PERMISO_HIJO"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_PERMISO_HIJO' 
+    OUTPUTSCHEMA (
+        "PERMISO_KEY_HIJO" = 'PERMISO_KEY_HIJO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "PERMISO_ID_HIJO" = 'PERMISO_ID_HIJO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "PERMISO_KEY" = 'PERMISO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "PERMISO_ID" = 'PERMISO_ID' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "AUTO_INCREMENT_DISPLAY_PADRE" = 'AUTO_INCREMENT_DISPLAY_PADRE' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "AUTO_INCREMENT_NUMBER_PADRE" = 'AUTO_INCREMENT_NUMBER_PADRE' :'java.math.BigDecimal' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='38', sourcetypeid='2', sourcetypename='numeric')  SORTABLE,
+        "AUTO_INCREMENT_PREFIX_PADRE" = 'AUTO_INCREMENT_PREFIX_PADRE' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DOCUMENT_NO_HIJO" = 'DOCUMENT_NO_HIJO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "AUTO_INCREMENT_DISPLAY_HIJO" = 'AUTO_INCREMENT_DISPLAY_HIJO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "STATUS_HIJO" = 'STATUS_HIJO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DOCUMENT_TYPE_HIJO" = 'DOCUMENT_TYPE_HIJO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "AUTO_INCREMENT_NUMBER_HIJO" = 'AUTO_INCREMENT_NUMBER_HIJO' :'java.math.BigDecimal' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='38', sourcetypeid='2', sourcetypename='numeric')  SORTABLE,
+        "CANTIDAD_HIJOS" = 'CANTIDAD_HIJOS' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_PERMISO_HIJO' CLUSTER UNIQUE ( 'PERMISO_KEY_HIJO' , 'PERMISO_ID_HIJO' , 'PERMISO_KEY' , 'PERMISO_ID' , 'AUTO_INCREMENT_DISPLAY_PADRE' , 'AUTO_INCREMENT_NUMBER_PADRE' , 'AUTO_INCREMENT_PREFIX_PADRE' , 'DOCUMENT_NO_HIJO' , 'AUTO_INCREMENT_DISPLAY_HIJO' , 'STATUS_HIJO' , 'DOCUMENT_TYPE_HIJO' , 'AUTO_INCREMENT_NUMBER_HIJO' , 'CANTIDAD_HIJOS' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_REF_PT_CER"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_REF_PT_CER' 
+    OUTPUTSCHEMA (
+        "PT_KEY" = 'PT_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "CER_KEY" = 'CER_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_REF_PT_CER' CLUSTER UNIQUE ( 'PT_KEY' , 'CER_KEY' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_TIPO_AIS"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_TIPO_AIS' 
+    OUTPUTSCHEMA (
+        "TIPO_KEY" = 'TIPO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_TIPO" = 'COD_TIPO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_TIPO" = 'DESC_TIPO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_TIPO_AIS' CLUSTER UNIQUE ( 'TIPO_KEY' , 'COD_TIPO' , 'DESC_TIPO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_TIPO_CER"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_TIPO_CER' 
+    OUTPUTSCHEMA (
+        "TIPO_KEY" = 'TIPO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_TIPO" = 'COD_TIPO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_TIPO" = 'DESC_TIPO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_TIPO_CER' CLUSTER UNIQUE ( 'TIPO_KEY' , 'COD_TIPO' , 'DESC_TIPO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_TIPO_PT"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_TIPO_PT' 
+    OUTPUTSCHEMA (
+        "TIPO_KEY" = 'TIPO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_TIPO" = 'COD_TIPO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_TIPO" = 'DESC_TIPO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_TIPO_PT' CLUSTER UNIQUE ( 'TIPO_KEY' , 'COD_TIPO' , 'DESC_TIPO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "VM_USUARIO"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_USUARIO' 
+    OUTPUTSCHEMA (
+        "USUARIO_KEY" = 'USUARIO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_USUARIO" = 'COD_USUARIO' :'java.lang.String' (OPT) (sourcetypesize='100', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_USUARIO" = 'DESC_USUARIO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_USUARIO' CLUSTER UNIQUE ( 'USUARIO_KEY' , 'COD_USUARIO' , 'DESC_USUARIO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC "V_FECHA"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='V_FECHA' 
+    OUTPUTSCHEMA (
+        "FECHA_KEY" = 'FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "IDMES" = 'IDMES' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA" = 'FECHA' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "ANIO" = 'ANIO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "SEMESTRE" = 'SEMESTRE' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='3', sourcetypeid='-6', sourcetypename='tinyint')  NOT NULL SORTABLE,
+        "ANIOSEMESTRE" = 'ANIOSEMESTRE' :'java.lang.String' (OPT) (sourcetypesize='7', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "TRIMESTRE" = 'TRIMESTRE' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='3', sourcetypeid='-6', sourcetypename='tinyint')  NOT NULL SORTABLE,
+        "ANIOTRIMESTRE" = 'ANIOTRIMESTRE' :'java.lang.String' (OPT) (sourcetypesize='7', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "MES" = 'MES' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='3', sourcetypeid='-6', sourcetypename='tinyint')  NOT NULL SORTABLE,
+        "MESNOMBRE" = 'MESNOMBRE' :'java.lang.String' (OPT) (sourcetypesize='10', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "MESNOMBRECORTO" = 'MESNOMBRECORTO' :'java.lang.String' (OPT) (sourcetypesize='3', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "ANIOMES" = 'ANIOMES' :'java.lang.String' (OPT) (sourcetypesize='7', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "ANIOMESNOMBRE" = 'ANIOMESNOMBRE' :'java.lang.String' (OPT) (sourcetypesize='15', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "ANIOMESNOMBRECORTO" = 'ANIOMESNOMBRECORTO' :'java.lang.String' (OPT) (sourcetypesize='8', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "SEMANADELANIO" = 'SEMANADELANIO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='3', sourcetypeid='-6', sourcetypename='tinyint')  NOT NULL SORTABLE,
+        "DIADELANIO" = 'DIADELANIO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "DIADELMES" = 'DIADELMES' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='3', sourcetypeid='-6', sourcetypename='tinyint')  NOT NULL SORTABLE,
+        "DIADELASEMANA" = 'DIADELASEMANA' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='3', sourcetypeid='-6', sourcetypename='tinyint')  NOT NULL SORTABLE,
+        "DIADELASEMANANOMBRE" = 'DIADELASEMANANOMBRE' :'java.lang.String' (OPT) (sourcetypesize='9', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "DIADELASEMANANOMBRECORTO" = 'DIADELASEMANANOMBRECORTO' :'java.lang.String' (OPT) (sourcetypesize='3', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "ESFINDEANIO" = 'ESFINDEANIO' :'java.lang.Boolean' (OPT) (sourcetypesize='1', sourcetypeid='-7', sourcetypename='bit')  NOT NULL SORTABLE,
+        "ESFINDEMES" = 'ESFINDEMES' :'java.lang.Boolean' (OPT) (sourcetypesize='1', sourcetypeid='-7', sourcetypename='bit')  NOT NULL SORTABLE,
+        "ESFINDESEMANA" = 'ESFINDESEMANA' :'java.lang.Boolean' (OPT) (sourcetypesize='1', sourcetypeid='-7', sourcetypename='bit')  NOT NULL SORTABLE,
+        "ESDIAHABIL" = 'ESDIAHABIL' :'java.lang.Boolean' (OPT) (sourcetypesize='1', sourcetypeid='-7', sourcetypename='bit')  NOT NULL SORTABLE,
+        "ESFERIADONACIONAL" = 'ESFERIADONACIONAL' :'java.lang.Boolean' (OPT) (sourcetypesize='1', sourcetypeid='-7', sourcetypename='bit')  SORTABLE,
+        "ESANIOBISIESTO" = 'ESANIOBISIESTO' :'java.lang.Boolean' (OPT) (sourcetypesize='1', sourcetypeid='-7', sourcetypename='bit')  NOT NULL SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    );
+
+CREATE OR REPLACE WRAPPER JDBC "V_PERMISO_ESTADO_FECHA"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='V_PERMISO_ESTADO_FECHA' 
+    OUTPUTSCHEMA (
+        "PERMISO_ID" = 'PERMISO_ID' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "ESTADO" = 'ESTADO' :'java.lang.String' (OPT) (sourcetypesize='22', sourcetypeid='12', sourcetypename='varchar')  NOT NULL SORTABLE,
+        "FECHA" = 'FECHA' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE
+    );
+
+CREATE OR REPLACE WRAPPER JDBC "bv__V_CAMBIOS_ESTADO"
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='V_CAMBIOS_ESTADO' 
+    OUTPUTSCHEMA (
+        "PERMISO_KEY" = 'PERMISO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "PERMISO_ID" = 'PERMISO_ID' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "USUARIO_KEY" = 'USUARIO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ESTADO" = 'ESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "ORDEN_ESTADO" = 'ORDEN_ESTADO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_ESTADO_DTM" = 'FECHA_ESTADO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  NOT NULL SORTABLE,
+        "LLAVE_CAMBIOS_ESTADO" = 'LLAVE_CAMBIOS_ESTADO' :'java.lang.String' (OPT) (sourcetypesize='275', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    );
+
+CREATE OR REPLACE WRAPPER JDBC bv_syn_dmpd5_aislamiento_v
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_AISLAMIENTO' 
+    OUTPUTSCHEMA (
+        "AIS_KEY" = 'AIS_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ID_AIS" = 'ID_AIS' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "TIPO_KEY" = 'TIPO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "AREA_KEY" = 'AREA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "EMPRESA_KEY" = 'EMPRESA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "USUARIO_KEY" = 'USUARIO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ESTADO_KEY" = 'ESTADO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "DESCRIPCION" = 'DESCRIPCION' :'java.lang.String' (OPT) (sourcetypesize='400', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "OBSERVACIONES" = 'OBSERVACIONES' :'java.lang.String' (OPT) (sourcetypesize='2000', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "FECHA_KEY_CREA" = 'FECHA_KEY_CREA' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_CREA" = 'FECHA_CREA' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_VAL_DESDE" = 'FECHA_KEY_VAL_DESDE' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_VAL_DESDE" = 'FECHA_VAL_DESDE' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_VAL_HASTA" = 'FECHA_KEY_VAL_HASTA' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_VAL_HASTA" = 'FECHA_VAL_HASTA' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_COMIENZO" = 'FECHA_KEY_COMIENZO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_COMIENZO" = 'FECHA_COMIENZO' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_FINALIZACION" = 'FECHA_KEY_FINALIZACION' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_FINALIZACION" = 'FECHA_FINALIZACION' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_ULT_MODIFICACION" = 'FECHA_KEY_ULT_MODIFICACION' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "PT_KEY" = 'PT_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "NUMERO_AISLAMIENTO" = 'NUMERO_AISLAMIENTO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "TOTAL_AISLAMIENTOS" = 'TOTAL_AISLAMIENTOS' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "ULTIMA_MODIFICACION" = 'ULTIMA_MODIFICACION' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  NOT NULL SORTABLE,
+        "FECHA_CAMBIO_ESTADO" = 'FECHA_CAMBIO_ESTADO' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    );
+
+CREATE OR REPLACE WRAPPER JDBC bv_syn_dmpd5_ar_v
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_AR' 
+    OUTPUTSCHEMA (
+        "AR_KEY" = 'AR_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int identity')  NOT NULL NOT SORTABLE IS_AUTOINCREMENT,
+        "COD_RIESGO" = 'COD_RIESGO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_RIESGO" = 'DESC_RIESGO' :'java.lang.String' (OPT) (sourcetypesize='500', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "OBSERVACIONES" = 'OBSERVACIONES' :'java.lang.String' (OPT) (sourcetypesize='4000', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ESTADO" = 'ESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "SUBESTADO" = 'SUBESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_AR' CLUSTER UNIQUE ( 'AR_KEY' , 'COD_RIESGO' , 'DESC_RIESGO' , 'OBSERVACIONES' , 'ESTADO' , 'SUBESTADO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC bv_syn_dmpd5_cambios_estado_v
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='V_CAMBIOS_ESTADO' 
+    OUTPUTSCHEMA (
+        "PERMISO_KEY" = 'PERMISO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "PERMISO_ID" = 'PERMISO_ID' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "NUMERO_PERMISO" = 'NUMERO_PERMISO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_TIPO" = 'DESC_TIPO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "USUARIO_KEY" = 'USUARIO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ESTADO" = 'ESTADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "ORDEN_ESTADO" = 'ORDEN_ESTADO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "DESC_AREA_1" = 'DESC_AREA_1' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_AREA_2" = 'DESC_AREA_2' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_AREA_3" = 'DESC_AREA_3' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DESC_EMPRESA" = 'DESC_EMPRESA' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "FECHA_ESTADO_DTM" = 'FECHA_ESTADO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  NOT NULL SORTABLE,
+        "LLAVE_CAMBIOS_ESTADO" = 'LLAVE_CAMBIOS_ESTADO' :'java.lang.String' (OPT) (sourcetypesize='285', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    );
+
+CREATE OR REPLACE WRAPPER JDBC bv_syn_dmpd5_certificado_v
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_CERTIFICADO' 
+    OUTPUTSCHEMA (
+        "CER_KEY" = 'CER_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ID_CER" = 'ID_CER' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "TIPO_KEY" = 'TIPO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "AREA_KEY" = 'AREA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "EMPRESA_KEY" = 'EMPRESA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "USUARIO_KEY" = 'USUARIO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ESTADO_KEY" = 'ESTADO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "DESCRIPCION" = 'DESCRIPCION' :'java.lang.String' (OPT) (sourcetypesize='1000', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "OBSERVACIONES" = 'OBSERVACIONES' :'java.lang.String' (OPT) (sourcetypesize='2000', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "FECHA_KEY_CREA" = 'FECHA_KEY_CREA' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_CREA" = 'FECHA_CREA' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_VAL_DESDE" = 'FECHA_KEY_VAL_DESDE' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_VAL_DESDE" = 'FECHA_VAL_DESDE' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_VAL_HASTA" = 'FECHA_KEY_VAL_HASTA' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_VAL_HASTA" = 'FECHA_VAL_HASTA' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_COMIENZO" = 'FECHA_KEY_COMIENZO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_COMIENZO" = 'FECHA_COMIENZO' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_FINALIZACION" = 'FECHA_KEY_FINALIZACION' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_FINALIZACION" = 'FECHA_FINALIZACION' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "PT_KEY" = 'PT_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "NUMERO_CERTIFICADO" = 'NUMERO_CERTIFICADO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "TOTAL_CERTIFICADOS" = 'TOTAL_CERTIFICADOS' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    );
+
+CREATE OR REPLACE WRAPPER JDBC bv_syn_dmpd5_fecha_proceso_v
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='V_FECHA_PROCESO' 
+    OUTPUTSCHEMA (
+        "FECHA_PROCESO" = 'FECHA_PROCESO' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE
+    );
+
+CREATE OR REPLACE WRAPPER JDBC bv_syn_dmpd5_historico_pt_v
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_HISTORICO_PT' 
+    OUTPUTSCHEMA (
+        "PERMISO_KEY" = 'PERMISO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "PERMISO_ID" = 'PERMISO_ID' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "SOLICITADO_FECHA_KEY" = 'SOLICITADO_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "PENDIENTE_AUTORIZACION_FECHA_KEY" = 'PENDIENTE_AUTORIZACION_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "AUTORIZADO_FECHA_KEY" = 'AUTORIZADO_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "VENCIDO_FECHA_KEY" = 'VENCIDO_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "EMITIDO_FECHA_KEY" = 'EMITIDO_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "EN_EJECUCION_FECHA_KEY" = 'EN_EJECUCION_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "FUERA_DE_TIEMPO_FECHA_KEY" = 'FUERA_DE_TIEMPO_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "SUSPENDIDO_FECHA_KEY" = 'SUSPENDIDO_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "PENDIENTE_DE_EMISION_FECHA_KEY" = 'PENDIENTE_DE_EMISION_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "COMPLETO_FECHA_KEY" = 'COMPLETO_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "TRABAJO_COMPLETO_FECHA_KEY" = 'TRABAJO_COMPLETO_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "AUTORIZADO_PT_AF_FECHA_KEY" = 'AUTORIZADO_PT_AF_FECHA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "SOLICITADO_DTM" = 'SOLICITADO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "PENDIENTE_AUTORIZACION_DTM" = 'PENDIENTE_AUTORIZACION_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "AUTORIZADO_DTM" = 'AUTORIZADO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "VENCIDO_DTM" = 'VENCIDO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "EMITIDO_DTM" = 'EMITIDO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "EN_EJECUCION_DTM" = 'EN_EJECUCION_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "FUERA_DE_TIEMPO_DTM" = 'FUERA_DE_TIEMPO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "SUSPENDIDO_DTM" = 'SUSPENDIDO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "PENDIENTE_DE_EMISION_DTM" = 'PENDIENTE_DE_EMISION_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "COMPLETO_DTM" = 'COMPLETO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "TRABAJO_COMPLETO_DTM" = 'TRABAJO_COMPLETO_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "AUTORIZADO_PT_AF_DTM" = 'AUTORIZADO_PT_AF_DTM' :'java.time.LocalDateTime' (OPT) (sourcetypedecimals='3', sourcetypesize='23', sourcetypeid='93', sourcetypename='datetime')  SORTABLE,
+        "OSERVACION_SUSPENDIDO" = 'OSERVACION_SUSPENDIDO' :'java.lang.String' (OPT) (sourcetypesize='2000', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    )
+    INDEX 'VM_HISTORICO_PT' CLUSTER UNIQUE ( 'PERMISO_KEY' , 'PERMISO_ID' , 'SOLICITADO_FECHA_KEY' , 'PENDIENTE_AUTORIZACION_FECHA_KEY' , 'AUTORIZADO_FECHA_KEY' , 'VENCIDO_FECHA_KEY' , 'EMITIDO_FECHA_KEY' , 'EN_EJECUCION_FECHA_KEY' , 'FUERA_DE_TIEMPO_FECHA_KEY' , 'SUSPENDIDO_FECHA_KEY' , 'PENDIENTE_DE_EMISION_FECHA_KEY' , 'COMPLETO_FECHA_KEY' , 'TRABAJO_COMPLETO_FECHA_KEY' , 'AUTORIZADO_PT_AF_FECHA_KEY' , 'SOLICITADO_DTM' , 'PENDIENTE_AUTORIZACION_DTM' , 'AUTORIZADO_DTM' , 'VENCIDO_DTM' , 'EMITIDO_DTM' , 'EN_EJECUCION_DTM' , 'FUERA_DE_TIEMPO_DTM' , 'SUSPENDIDO_DTM' , 'PENDIENTE_DE_EMISION_DTM' , 'COMPLETO_DTM' , 'TRABAJO_COMPLETO_DTM' , 'AUTORIZADO_PT_AF_DTM' , 'OSERVACION_SUSPENDIDO' , 'ORIGEN' );
+
+CREATE OR REPLACE WRAPPER JDBC bv_syn_dmpd5_permiso_v
+    DATASOURCENAME=ds_synapse
+    SCHEMANAME='DMPD5' 
+    RELATIONNAME='VM_PERMISO' 
+    OUTPUTSCHEMA (
+        "PT_KEY" = 'PT_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ID_PERMISO" = 'ID_PERMISO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "AREA_KEY" = 'AREA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "TIPO_KEY" = 'TIPO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "ESTADO_KEY" = 'ESTADO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "EMPRESA_KEY" = 'EMPRESA_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "USUARIO_KEY" = 'USUARIO_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "AR_KEY" = 'AR_KEY' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_KEY_CREA" = 'FECHA_KEY_CREA' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_CREA" = 'FECHA_CREA' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_PROGRAMACION_PT" = 'FECHA_KEY_PROGRAMACION_PT' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_PROGRAMACION_PT" = 'FECHA_PROGRAMACION_PT' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_COMIENZO" = 'FECHA_KEY_COMIENZO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_COMIENZO" = 'FECHA_COMIENZO' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "FECHA_KEY_FINALIZACION" = 'FECHA_KEY_FINALIZACION' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  NOT NULL SORTABLE,
+        "FECHA_FINALIZACION" = 'FECHA_FINALIZACION' :'java.time.LocalDate' (OPT) (sourcetypedecimals='0', sourcetypesize='10', sourcetypeid='91', sourcetypename='date')  NOT NULL SORTABLE,
+        "DESC_PERMISO" = 'DESC_PERMISO' :'java.lang.String' (OPT) (sourcetypesize='1000', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ESPECIALIDAD" = 'ESPECIALIDAD' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "DURACION" = 'DURACION' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "NO_EJECUTANTES" = 'NO_EJECUTANTES' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "COMPLETE_WORK" = 'COMPLETE_WORK' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "LONGITUD" = 'LONGITUD' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "LATITUD" = 'LATITUD' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "OBSERVACIONES" = 'OBSERVACIONES' :'java.lang.String' (OPT) (sourcetypesize='4000', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "EVALUACION_RIESGO" = 'EVALUACION_RIESGO' :'java.lang.String' (OPT) (sourcetypesize='255', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        "ORIGEN" = 'ORIGEN' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  NOT NULL SORTABLE,
+        "TOTAL_PERMISOS_TRABAJO" = 'TOTAL_PERMISOS_TRABAJO' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "TOTAL_PERMISOS_CRITICOS" = 'TOTAL_PERMISOS_CRITICOS' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "TOTAL_PERMISOS_EMERGENTES" = 'TOTAL_PERMISOS_EMERGENTES' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "TOTAL_PERMISOS_EJECUTANTES" = 'TOTAL_PERMISOS_EJECUTANTES' :'java.lang.Integer' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='10', sourcetypeid='4', sourcetypename='int')  SORTABLE,
+        "NUMERO_PERMISO" = 'NUMERO_PERMISO' :'java.lang.String' (OPT) (sourcetypesize='50', sourcetypeid='-9', sourcetypename='nvarchar')  SORTABLE,
+        cb = 'cb' :'java.lang.Long' (OPT) (sourcetypedecimals='0', sourcetyperadix='10', sourcetypesize='19', sourcetypeid='-5', sourcetypename='bigint')  SORTABLE
+    );
+
+# #######################################
+# BASE VIEWS
+# #######################################
+CREATE OR REPLACE TABLE bv_syn_dmpd5_aislamiento_v I18N co (
+        "AIS_KEY":int (autoincrement, notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM'),
+        "ID_AIS":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos'),
+        "TIPO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM TIPO'),
+        "AREA_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM AREA'),
+        "EMPRESA_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM EMPRESA
+'),
+        "USUARIO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM USUARIO
+'),
+        "ESTADO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM ESTADO
+'),
+        "DESCRIPCION":text (sourcetypeid = '-9', sourcetypesize = '400', description = 'Descripción
+'),
+        "OBSERVACIONES":text (sourcetypeid = '-9', sourcetypesize = '2000', description = 'Observaciones
+'),
+        "FECHA_KEY_CREA":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de creación del aislamiento
+'),
+        "FECHA_CREA":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha de creación del aislamiento
+
+'),
+        "FECHA_KEY_VAL_DESDE":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha hasta donde finaliza el registro del aislamiento
+'),
+        "FECHA_VAL_DESDE":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha desde donde inicia el registro del aislamiento
+'),
+        "FECHA_KEY_VAL_HASTA":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha hasta donde finaliza el registro del aislamiento
+'),
+        "FECHA_VAL_HASTA":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha hasta donde finaliza el registro del aislamiento
+'),
+        "FECHA_KEY_COMIENZO":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de comienzo el registro del aislamiento
+'),
+        "FECHA_COMIENZO":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = ' Fecha de comienzo el registro del aislamiento
+'),
+        "FECHA_KEY_FINALIZACION":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de finalización el registro del aislamiento
+'),
+        "FECHA_FINALIZACION":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha de finalización el registro del aislamiento
+'),
+        "FECHA_KEY_ULT_MODIFICACION":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de la ultima modificación del registro del aislamiento
+'),
+        "PT_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación TH_PERMISO relacionado
+'),
+        "NUMERO_AISLAMIENTO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Número de Aislamiento'),
+        "ORIGEN":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        "TOTAL_AISLAMIENTOS":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Total de Aislamientos identificados
+'),
+        "ULTIMA_MODIFICACION":timestamp (notnull, sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha y hora de modificacion del registro
+'),
+        "FECHA_CAMBIO_ESTADO":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha en la que se realiza el último cambio de estado'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de Aislamientos.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD bv_syn_dmpd5_aislamiento_v(
+        I18N co
+        CONSTRAINTS (
+             ADD "AIS_KEY" (any) OPT ANY
+             ADD "ID_AIS" (any) OPT ANY
+             ADD "TIPO_KEY" (any) OPT ANY
+             ADD "AREA_KEY" (any) OPT ANY
+             ADD "EMPRESA_KEY" (any) OPT ANY
+             ADD "USUARIO_KEY" (any) OPT ANY
+             ADD "ESTADO_KEY" (any) OPT ANY
+             ADD "DESCRIPCION" (any) OPT ANY
+             ADD "OBSERVACIONES" (any) OPT ANY
+             ADD "FECHA_KEY_CREA" (any) OPT ANY
+             ADD "FECHA_CREA" (any) OPT ANY
+             ADD "FECHA_KEY_VAL_DESDE" (any) OPT ANY
+             ADD "FECHA_VAL_DESDE" (any) OPT ANY
+             ADD "FECHA_KEY_VAL_HASTA" (any) OPT ANY
+             ADD "FECHA_VAL_HASTA" (any) OPT ANY
+             ADD "FECHA_KEY_COMIENZO" (any) OPT ANY
+             ADD "FECHA_COMIENZO" (any) OPT ANY
+             ADD "FECHA_KEY_FINALIZACION" (any) OPT ANY
+             ADD "FECHA_FINALIZACION" (any) OPT ANY
+             ADD "FECHA_KEY_ULT_MODIFICACION" (any) OPT ANY
+             ADD "PT_KEY" (any) OPT ANY
+             ADD "NUMERO_AISLAMIENTO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD "TOTAL_AISLAMIENTOS" (any) OPT ANY
+             ADD "ULTIMA_MODIFICACION" (any) OPT ANY
+             ADD "FECHA_CAMBIO_ESTADO" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("AIS_KEY", "AREA_KEY", "DESCRIPCION", "EMPRESA_KEY", "ESTADO_KEY", "FECHA_CAMBIO_ESTADO", "FECHA_COMIENZO", "FECHA_CREA", "FECHA_FINALIZACION", "FECHA_KEY_COMIENZO", "FECHA_KEY_CREA", "FECHA_KEY_FINALIZACION", "FECHA_KEY_ULT_MODIFICACION", "FECHA_KEY_VAL_DESDE", "FECHA_KEY_VAL_HASTA", "FECHA_VAL_DESDE", "FECHA_VAL_HASTA", "ID_AIS", "NUMERO_AISLAMIENTO", "OBSERVACIONES", "ORIGEN", "PT_KEY", "TIPO_KEY", "TOTAL_AISLAMIENTOS", "ULTIMA_MODIFICACION", "USUARIO_KEY", cb
+        )
+        WRAPPER (jdbc bv_syn_dmpd5_aislamiento_v)
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_ar_v I18N co (
+        "AR_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_RIESGO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_RIESGO":text (sourcetypeid = '-9', sourcetypesize = '500', description = 'Descripción
+'),
+        "OBSERVACIONES":text (sourcetypeid = '-9', sourcetypesize = '4000', description = 'Observaciones
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        "ESTADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Estado'),
+        "SUBESTADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Subestado'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de Análisis de Riesgos..'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD bv_syn_dmpd5_ar_v(
+        I18N co
+        CONSTRAINTS (
+             ADD "AR_KEY" (any) OPT ANY
+             ADD "COD_RIESGO" (any) OPT ANY
+             ADD "DESC_RIESGO" (any) OPT ANY
+             ADD "OBSERVACIONES" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD "ESTADO" (any) OPT ANY
+             ADD "SUBESTADO" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("AR_KEY", "COD_RIESGO", "DESC_RIESGO", "ESTADO", "OBSERVACIONES", "ORIGEN", "SUBESTADO", cb
+        )
+        WRAPPER (jdbc bv_syn_dmpd5_ar_v)
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_area_v I18N co (
+        "AREA_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_AREA_1":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_AREA_1":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción
+'),
+        "COD_AREA_2":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_AREA_2":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción
+'),
+        "COD_AREA_3":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_AREA_3":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de las Áreas..'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_AREA"(
+        I18N co
+        CONSTRAINTS (
+             ADD "AREA_KEY" (any) OPT ANY
+             ADD "COD_AREA_1" (any) OPT ANY
+             ADD "DESC_AREA_1" (any) OPT ANY
+             ADD "COD_AREA_2" (any) OPT ANY
+             ADD "DESC_AREA_2" (any) OPT ANY
+             ADD "COD_AREA_3" (any) OPT ANY
+             ADD "DESC_AREA_3" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("AREA_KEY", "COD_AREA_1", "COD_AREA_2", "COD_AREA_3", "DESC_AREA_1", "DESC_AREA_2", "DESC_AREA_3", "ORIGEN", cb
+        )
+        WRAPPER (jdbc "VM_AREA")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_aux_ref_pt_ais_v I18N co (
+        "PT_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación TH_PERMISO relacionado
+'),
+        "AIS_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación TH_AISLAMIENTO relacionado
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información con la relación entre los permisos de trabajo y Aislamientos.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_AUX_REF_PT_AIS"(
+        I18N co
+        CONSTRAINTS (
+             ADD "PT_KEY" (any) OPT ANY
+             ADD "AIS_KEY" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("AIS_KEY", "ORIGEN", "PT_KEY", cb
+        )
+        WRAPPER (jdbc "VM_AUX_REF_PT_AIS")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_cambios_estado_v I18N co (
+        "PERMISO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Identificador único del permiso de trabajo de la tabla de Hechos de Permisos de trabajo.'),
+        "PERMISO_ID":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador único del permiso de trabajo.'),
+        "NUMERO_PERMISO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identifica el número del permiso de trabajo J5.'),
+        "DESC_TIPO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción del tipo de permiso.'),
+        "USUARIO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Identificador único del usuario que ejecuta el cambio que se relaciona con la dimensión de Usuarios.'),
+        "ESTADO":text (notnull, sourcetypeid = '-9', sourcetypesize = '255', description = 'Estado del permiso.'),
+        "ORDEN_ESTADO":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Orden del estado.'),
+        "DESC_AREA_1":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción del area1 a la cuál pertenece el permiso de trabajo.'),
+        "DESC_AREA_2":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción del area2 a la cuál pertenece el permiso de trabajo.'),
+        "DESC_AREA_3":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción del area3 a la cuál pertenece el permiso de trabajo.'),
+        "DESC_EMPRESA":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción de la empresa ejecutora del permiso de trabajo.'),
+        "FECHA_ESTADO_DTM":timestamp (notnull, sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha de la realización del cambio.'),
+        "LLAVE_CAMBIOS_ESTADO":text (notnull, sourcetypeid = '-9', sourcetypesize = '285', description = 'Identificador de la tabla con los atributos de Permiso_key, Estado y Fecha_Estado_DTM.'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Origen de los datos.'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los cambios de los estados de los permisos de trabajo.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD bv_syn_dmpd5_cambios_estado_v(
+        I18N co
+        CONSTRAINTS (
+             ADD "PERMISO_KEY" (any) OPT ANY
+             ADD "PERMISO_ID" (any) OPT ANY
+             ADD "NUMERO_PERMISO" (any) OPT ANY
+             ADD "DESC_TIPO" (any) OPT ANY
+             ADD "USUARIO_KEY" (any) OPT ANY
+             ADD "ESTADO" (any) OPT ANY
+             ADD "ORDEN_ESTADO" (any) OPT ANY
+             ADD "DESC_AREA_1" (any) OPT ANY
+             ADD "DESC_AREA_2" (any) OPT ANY
+             ADD "DESC_AREA_3" (any) OPT ANY
+             ADD "DESC_EMPRESA" (any) OPT ANY
+             ADD "FECHA_ESTADO_DTM" (any) OPT ANY
+             ADD "LLAVE_CAMBIOS_ESTADO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("DESC_AREA_1", "DESC_AREA_2", "DESC_AREA_3", "DESC_EMPRESA", "DESC_TIPO", "ESTADO", "FECHA_ESTADO_DTM", "LLAVE_CAMBIOS_ESTADO", "NUMERO_PERMISO", "ORDEN_ESTADO", "ORIGEN", "PERMISO_ID", "PERMISO_KEY", "USUARIO_KEY", cb
+        )
+        WRAPPER (jdbc bv_syn_dmpd5_cambios_estado_v)
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_certificado_v I18N co (
+        "CER_KEY":int (autoincrement, notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "ID_CER":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "TIPO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM TIPO
+'),
+        "AREA_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM AREA
+'),
+        "EMPRESA_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM EMPRESA
+'),
+        "USUARIO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM USUARIO
+'),
+        "ESTADO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM ESTADO
+'),
+        "DESCRIPCION":text (sourcetypeid = '-9', sourcetypesize = '1000', description = 'Descripción
+'),
+        "OBSERVACIONES":text (sourcetypeid = '-9', sourcetypesize = '2000', description = 'Observaciones'),
+        "FECHA_KEY_CREA":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de creación del certificado
+'),
+        "FECHA_CREA":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha de creación del certificado
+'),
+        "FECHA_KEY_VAL_DESDE":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha desde donde inicia el registro del certificado
+'),
+        "FECHA_VAL_DESDE":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha desde donde inicia el registro del certificado
+'),
+        "FECHA_KEY_VAL_HASTA":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha hasta donde finaliza el registro del certificado
+'),
+        "FECHA_VAL_HASTA":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha hasta donde finaliza el registro del certificado
+'),
+        "FECHA_KEY_COMIENZO":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de comienzo el registro del certificado
+'),
+        "FECHA_COMIENZO":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha de comienzo el registro del certificado
+'),
+        "FECHA_KEY_FINALIZACION":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de finalización el registro del certificado
+'),
+        "FECHA_FINALIZACION":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = ' Fecha de finalización el registro del certificado
+'),
+        "PT_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación TH_PERMISO relacionado
+'),
+        "NUMERO_CERTIFICADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Número de Certificado.'),
+        "ORIGEN":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        "TOTAL_CERTIFICADOS":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Total de certificados identificados
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de Certificados.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD bv_syn_dmpd5_certificado_v(
+        I18N co
+        CONSTRAINTS (
+             ADD "CER_KEY" (any) OPT ANY
+             ADD "ID_CER" (any) OPT ANY
+             ADD "TIPO_KEY" (any) OPT ANY
+             ADD "AREA_KEY" (any) OPT ANY
+             ADD "EMPRESA_KEY" (any) OPT ANY
+             ADD "USUARIO_KEY" (any) OPT ANY
+             ADD "ESTADO_KEY" (any) OPT ANY
+             ADD "DESCRIPCION" (any) OPT ANY
+             ADD "OBSERVACIONES" (any) OPT ANY
+             ADD "FECHA_KEY_CREA" (any) OPT ANY
+             ADD "FECHA_CREA" (any) OPT ANY
+             ADD "FECHA_KEY_VAL_DESDE" (any) OPT ANY
+             ADD "FECHA_VAL_DESDE" (any) OPT ANY
+             ADD "FECHA_KEY_VAL_HASTA" (any) OPT ANY
+             ADD "FECHA_VAL_HASTA" (any) OPT ANY
+             ADD "FECHA_KEY_COMIENZO" (any) OPT ANY
+             ADD "FECHA_COMIENZO" (any) OPT ANY
+             ADD "FECHA_KEY_FINALIZACION" (any) OPT ANY
+             ADD "FECHA_FINALIZACION" (any) OPT ANY
+             ADD "PT_KEY" (any) OPT ANY
+             ADD "NUMERO_CERTIFICADO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD "TOTAL_CERTIFICADOS" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("AREA_KEY", "CER_KEY", "DESCRIPCION", "EMPRESA_KEY", "ESTADO_KEY", "FECHA_COMIENZO", "FECHA_CREA", "FECHA_FINALIZACION", "FECHA_KEY_COMIENZO", "FECHA_KEY_CREA", "FECHA_KEY_FINALIZACION", "FECHA_KEY_VAL_DESDE", "FECHA_KEY_VAL_HASTA", "FECHA_VAL_DESDE", "FECHA_VAL_HASTA", "ID_CER", "NUMERO_CERTIFICADO", "OBSERVACIONES", "ORIGEN", "PT_KEY", "TIPO_KEY", "TOTAL_CERTIFICADOS", "USUARIO_KEY", cb
+        )
+        WRAPPER (jdbc bv_syn_dmpd5_certificado_v)
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_empresa_v I18N co (
+        "EMPRESA_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_EMPRESA":text (sourcetypeid = '-9', sourcetypesize = '25', description = 'Codigo de la empresa ejecutora
+'),
+        "DESC_EMPRESA":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Nombre de la empresa ejecutora
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de las Empresas.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_EMPRESA"(
+        I18N co
+        CONSTRAINTS (
+             ADD "EMPRESA_KEY" (any) OPT ANY
+             ADD "COD_EMPRESA" (any) OPT ANY
+             ADD "DESC_EMPRESA" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("COD_EMPRESA", "DESC_EMPRESA", "EMPRESA_KEY", "ORIGEN", cb
+        )
+        WRAPPER (jdbc "VM_EMPRESA")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_estado_ais_v I18N co (
+        "ESTADO_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_ESTADO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_ESTADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción estado
+'),
+        "COD_SUBESTADO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_SUBESTADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción subestado
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los estados de correspondientes a Aislamientos.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_ESTADO_AIS"(
+        I18N co
+        CONSTRAINTS (
+             ADD "ESTADO_KEY" (any) OPT ANY
+             ADD "COD_ESTADO" (any) OPT ANY
+             ADD "DESC_ESTADO" (any) OPT ANY
+             ADD "COD_SUBESTADO" (any) OPT ANY
+             ADD "DESC_SUBESTADO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("COD_ESTADO", "COD_SUBESTADO", "DESC_ESTADO", "DESC_SUBESTADO", "ESTADO_KEY", "ORIGEN", cb
+        )
+        WRAPPER (jdbc "VM_ESTADO_AIS")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_estado_cer_v I18N co (
+        "ESTADO_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_ESTADO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_ESTADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción estado
+'),
+        "COD_SUBESTADO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_SUBESTADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción subestado
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los estados de correspondientes a Certificados.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_ESTADO_CER"(
+        I18N co
+        CONSTRAINTS (
+             ADD "ESTADO_KEY" (any) OPT ANY
+             ADD "COD_ESTADO" (any) OPT ANY
+             ADD "DESC_ESTADO" (any) OPT ANY
+             ADD "COD_SUBESTADO" (any) OPT ANY
+             ADD "DESC_SUBESTADO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("COD_ESTADO", "COD_SUBESTADO", "DESC_ESTADO", "DESC_SUBESTADO", "ESTADO_KEY", "ORIGEN", cb
+        )
+        WRAPPER (jdbc "VM_ESTADO_CER")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_estado_pt_v I18N co (
+        "ESTADO_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_ESTADO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_ESTADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción
+'),
+        "COD_SUBESTADO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_SUBESTADO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'cb')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los estados de correspondientes a permisos de trabajo.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_ESTADO_PT"(
+        I18N co
+        CONSTRAINTS (
+             ADD "ESTADO_KEY" (any) OPT ANY
+             ADD "COD_ESTADO" (any) OPT ANY
+             ADD "DESC_ESTADO" (any) OPT ANY
+             ADD "COD_SUBESTADO" (any) OPT ANY
+             ADD "DESC_SUBESTADO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("COD_ESTADO", "COD_SUBESTADO", "DESC_ESTADO", "DESC_SUBESTADO", "ESTADO_KEY", "ORIGEN", cb
+        )
+        WRAPPER (jdbc "VM_ESTADO_PT")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_fecha_proceso_v I18N co (
+        "FECHA_PROCESO":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Identifica la Fecha en la que se ejecuta el proceso.')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de la fecha en que se ejecutó el proceso.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD bv_syn_dmpd5_fecha_proceso_v(
+        I18N co
+        CONSTRAINTS (
+             ADD "FECHA_PROCESO" (any) OPT ANY
+        )
+        OUTPUTLIST ("FECHA_PROCESO"
+        )
+        WRAPPER (jdbc bv_syn_dmpd5_fecha_proceso_v)
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_fecha_v I18N co (
+        "FECHA_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "IDMES":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Identificador mes
+'),
+        "FECHA":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'fecha clasificada por aaaa-mm-dd
+'),
+        "ANIO":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'clasificacion año aaaa
+'),
+        "SEMESTRE":int (notnull, sourcetypeid = '-6', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '3', description = 'identificacion semestre del año
+'),
+        "ANIOSEMESTRE":text (notnull, sourcetypeid = '12', sourcetypesize = '7', description = 'identificacion semestre por año aaaa-S1
+'),
+        "TRIMESTRE":int (notnull, sourcetypeid = '-6', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '3', description = 'identificacion trimestre del año
+'),
+        "ANIOTRIMESTRE":text (notnull, sourcetypeid = '12', sourcetypesize = '7', description = 'identificacion trimestre por año aaaa-T1
+'),
+        "MES":int (notnull, sourcetypeid = '-6', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '3', description = 'identificacion Mes
+'),
+        "MESNOMBRE":text (notnull, sourcetypeid = '12', sourcetypesize = '10', description = 'Nombre Mes
+'),
+        "MESNOMBRECORTO":text (notnull, sourcetypeid = '12', sourcetypesize = '3', description = 'Nombre Mes abreviado
+'),
+        "ANIOMES":text (notnull, sourcetypeid = '12', sourcetypesize = '7', description = 'identificacion semestre del año  aaaa-mm
+'),
+        "ANIOMESNOMBRE":text (notnull, sourcetypeid = '12', sourcetypesize = '15', description = 'año clasificado por nombre del mes
+'),
+        "ANIOMESNOMBRECORTO":text (notnull, sourcetypeid = '12', sourcetypesize = '8', description = 'año clasificado por nombre del mes abreviado
+'),
+        "SEMANADELANIO":int (notnull, sourcetypeid = '-6', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '3', description = 'identificacion semana del año
+'),
+        "DIADELANIO":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'identificacion dia del año
+'),
+        "DIADELMES":int (notnull, sourcetypeid = '-6', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '3', description = 'identificacion dia del mes
+'),
+        "DIADELASEMANA":int (notnull, sourcetypeid = '-6', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '3', description = 'identificacion dia de la semana
+'),
+        "DIADELASEMANANOMBRE":text (notnull, sourcetypeid = '12', sourcetypesize = '9', description = 'nombre del dia
+'),
+        "DIADELASEMANANOMBRECORTO":text (notnull, sourcetypeid = '12', sourcetypesize = '3', description = 'nombre del abreviado
+'),
+        "ESFINDEANIO":boolean (notnull, sourcetypeid = '-7', sourcetypesize = '1', description = 'identifica si es fin de año
+'),
+        "ESFINDEMES":boolean (notnull, sourcetypeid = '-7', sourcetypesize = '1', description = 'identifica si es fin de mes
+'),
+        "ESFINDESEMANA":boolean (notnull, sourcetypeid = '-7', sourcetypesize = '1', description = 'identifica si es fin de semana
+'),
+        "ESDIAHABIL":boolean (notnull, sourcetypeid = '-7', sourcetypesize = '1', description = 'identifica si es es dia habil
+'),
+        "ESFERIADONACIONAL":boolean (sourcetypeid = '-7', sourcetypesize = '1', description = 'identifica si elaño es bisiesto
+'),
+        "ESANIOBISIESTO":boolean (notnull, sourcetypeid = '-7', sourcetypesize = '1', description = 'identifica si es dia feriado nacional
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de tiempo y su respectiva granularidad.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "V_FECHA"(
+        I18N co
+        CONSTRAINTS (
+             ADD "FECHA_KEY" (any) OPT ANY
+             ADD "IDMES" (any) OPT ANY
+             ADD "FECHA" (any) OPT ANY
+             ADD "ANIO" (any) OPT ANY
+             ADD "SEMESTRE" (any) OPT ANY
+             ADD "ANIOSEMESTRE" (any) OPT ANY
+             ADD "TRIMESTRE" (any) OPT ANY
+             ADD "ANIOTRIMESTRE" (any) OPT ANY
+             ADD "MES" (any) OPT ANY
+             ADD "MESNOMBRE" (any) OPT ANY
+             ADD "MESNOMBRECORTO" (any) OPT ANY
+             ADD "ANIOMES" (any) OPT ANY
+             ADD "ANIOMESNOMBRE" (any) OPT ANY
+             ADD "ANIOMESNOMBRECORTO" (any) OPT ANY
+             ADD "SEMANADELANIO" (any) OPT ANY
+             ADD "DIADELANIO" (any) OPT ANY
+             ADD "DIADELMES" (any) OPT ANY
+             ADD "DIADELASEMANA" (any) OPT ANY
+             ADD "DIADELASEMANANOMBRE" (any) OPT ANY
+             ADD "DIADELASEMANANOMBRECORTO" (any) OPT ANY
+             ADD "ESFINDEANIO" (any) OPT ANY
+             ADD "ESFINDEMES" (any) OPT ANY
+             ADD "ESFINDESEMANA" (any) OPT ANY
+             ADD "ESDIAHABIL" (any) OPT ANY
+             ADD "ESFERIADONACIONAL" (any) OPT ANY
+             ADD "ESANIOBISIESTO" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("ANIO", "ANIOMES", "ANIOMESNOMBRE", "ANIOMESNOMBRECORTO", "ANIOSEMESTRE", "ANIOTRIMESTRE", "DIADELANIO", "DIADELASEMANA", "DIADELASEMANANOMBRE", "DIADELASEMANANOMBRECORTO", "DIADELMES", "ESANIOBISIESTO", "ESDIAHABIL", "ESFERIADONACIONAL", "ESFINDEANIO", "ESFINDEMES", "ESFINDESEMANA", "FECHA", "FECHA_KEY", "IDMES", "MES", "MESNOMBRE", "MESNOMBRECORTO", "SEMANADELANIO", "SEMESTRE", "TRIMESTRE", cb
+        )
+        WRAPPER (jdbc "V_FECHA")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_historico_pt_v I18N co (
+        "PERMISO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación permiso de trabajo
+'),
+        "PERMISO_ID":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador permiso  
+'),
+        "SOLICITADO_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha de estado solicitado
+'),
+        "PENDIENTE_AUTORIZACION_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado pendiente autorizacion
+'),
+        "AUTORIZADO_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado autorizado
+'),
+        "VENCIDO_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado vencido
+'),
+        "EMITIDO_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado emitido
+'),
+        "EN_EJECUCION_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado en ejecución
+'),
+        "FUERA_DE_TIEMPO_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado fuera de tiempo
+'),
+        "SUSPENDIDO_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado suspendido
+'),
+        "PENDIENTE_DE_EMISION_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado pendiente emision
+'),
+        "COMPLETO_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado completo
+'),
+        "TRABAJO_COMPLETO_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado trabajo completo
+'),
+        "AUTORIZADO_PT_AF_FECHA_KEY":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave fecha estado autorizado PT AF
+'),
+        "SOLICITADO_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha de estado solicitado
+'),
+        "PENDIENTE_AUTORIZACION_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado pendiente autorizacion
+'),
+        "AUTORIZADO_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado autorizado
+'),
+        "VENCIDO_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado vencido
+'),
+        "EMITIDO_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado emitido
+'),
+        "EN_EJECUCION_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado en ejecución
+'),
+        "FUERA_DE_TIEMPO_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado fuera de tiempo
+'),
+        "SUSPENDIDO_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado suspendido
+'),
+        "PENDIENTE_DE_EMISION_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado pendiente emision
+'),
+        "COMPLETO_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado completo
+'),
+        "TRABAJO_COMPLETO_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado trabajo completo
+'),
+        "AUTORIZADO_PT_AF_DTM":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha estado autorizado PT AF
+'),
+        "OSERVACION_SUSPENDIDO":text (sourcetypeid = '-9', sourcetypesize = '2000', description = 'Observación de los permisos que quedan n estado suspendido.'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de del histórico de los estados de los permisos de trabajo.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD bv_syn_dmpd5_historico_pt_v(
+        I18N co
+        CONSTRAINTS (
+             ADD "PERMISO_KEY" (any) OPT ANY
+             ADD "PERMISO_ID" (any) OPT ANY
+             ADD "SOLICITADO_FECHA_KEY" (any) OPT ANY
+             ADD "PENDIENTE_AUTORIZACION_FECHA_KEY" (any) OPT ANY
+             ADD "AUTORIZADO_FECHA_KEY" (any) OPT ANY
+             ADD "VENCIDO_FECHA_KEY" (any) OPT ANY
+             ADD "EMITIDO_FECHA_KEY" (any) OPT ANY
+             ADD "EN_EJECUCION_FECHA_KEY" (any) OPT ANY
+             ADD "FUERA_DE_TIEMPO_FECHA_KEY" (any) OPT ANY
+             ADD "SUSPENDIDO_FECHA_KEY" (any) OPT ANY
+             ADD "PENDIENTE_DE_EMISION_FECHA_KEY" (any) OPT ANY
+             ADD "COMPLETO_FECHA_KEY" (any) OPT ANY
+             ADD "TRABAJO_COMPLETO_FECHA_KEY" (any) OPT ANY
+             ADD "AUTORIZADO_PT_AF_FECHA_KEY" (any) OPT ANY
+             ADD "SOLICITADO_DTM" (any) OPT ANY
+             ADD "PENDIENTE_AUTORIZACION_DTM" (any) OPT ANY
+             ADD "AUTORIZADO_DTM" (any) OPT ANY
+             ADD "VENCIDO_DTM" (any) OPT ANY
+             ADD "EMITIDO_DTM" (any) OPT ANY
+             ADD "EN_EJECUCION_DTM" (any) OPT ANY
+             ADD "FUERA_DE_TIEMPO_DTM" (any) OPT ANY
+             ADD "SUSPENDIDO_DTM" (any) OPT ANY
+             ADD "PENDIENTE_DE_EMISION_DTM" (any) OPT ANY
+             ADD "COMPLETO_DTM" (any) OPT ANY
+             ADD "TRABAJO_COMPLETO_DTM" (any) OPT ANY
+             ADD "AUTORIZADO_PT_AF_DTM" (any) OPT ANY
+             ADD "OSERVACION_SUSPENDIDO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("AUTORIZADO_DTM", "AUTORIZADO_FECHA_KEY", "AUTORIZADO_PT_AF_DTM", "AUTORIZADO_PT_AF_FECHA_KEY", "COMPLETO_DTM", "COMPLETO_FECHA_KEY", "EMITIDO_DTM", "EMITIDO_FECHA_KEY", "EN_EJECUCION_DTM", "EN_EJECUCION_FECHA_KEY", "FUERA_DE_TIEMPO_DTM", "FUERA_DE_TIEMPO_FECHA_KEY", "ORIGEN", "OSERVACION_SUSPENDIDO", "PENDIENTE_AUTORIZACION_DTM", "PENDIENTE_AUTORIZACION_FECHA_KEY", "PENDIENTE_DE_EMISION_DTM", "PENDIENTE_DE_EMISION_FECHA_KEY", "PERMISO_ID", "PERMISO_KEY", "SOLICITADO_DTM", "SOLICITADO_FECHA_KEY", "SUSPENDIDO_DTM", "SUSPENDIDO_FECHA_KEY", "TRABAJO_COMPLETO_DTM", "TRABAJO_COMPLETO_FECHA_KEY", "VENCIDO_DTM", "VENCIDO_FECHA_KEY", cb
+        )
+        WRAPPER (jdbc bv_syn_dmpd5_historico_pt_v)
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_permiso_estado_fecha_v I18N co (
+        "PERMISO_ID":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador del permiso'),
+        "ESTADO":text (notnull, sourcetypeid = '12', sourcetypesize = '22', description = 'Estado'),
+        "FECHA":timestamp (sourcetypeid = '93', sourcetypedecimals = '3', sourcetypesize = '23', description = 'Fecha del estado del permiso'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Origen de los datos')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los permisos de trabajo y la fecha en que cambió su estado.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "V_PERMISO_ESTADO_FECHA"(
+        I18N co
+        CONSTRAINTS (
+             ADD "PERMISO_ID" (any) OPT ANY
+             ADD "ESTADO" (any) OPT ANY
+             ADD "FECHA" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+        )
+        OUTPUTLIST ("ESTADO", "FECHA", "ORIGEN", "PERMISO_ID"
+        )
+        WRAPPER (jdbc "V_PERMISO_ESTADO_FECHA")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_permiso_hijo_v I18N co (
+        "PERMISO_KEY_HIJO":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "PERMISO_ID_HIJO":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador permiso hijo
+'),
+        "PERMISO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación permiso de trabajo
+'),
+        "PERMISO_ID":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador permiso  
+'),
+        "AUTO_INCREMENT_DISPLAY_PADRE":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'ID del permiso de trabajo padre
+'),
+        "AUTO_INCREMENT_NUMBER_PADRE":decimal (sourcetypeid = '2', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '38', description = 'Nro del autoincremental del permiso padre
+'),
+        "AUTO_INCREMENT_PREFIX_PADRE":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Prefijo del autoincremental del permiso padre
+'),
+        "DOCUMENT_NO_HIJO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Numero documento hijo
+'),
+        "AUTO_INCREMENT_DISPLAY_HIJO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'ID del permiso de trabajo hijo
+'),
+        "STATUS_HIJO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Estado permiso de trabajo hijo
+'),
+        "DOCUMENT_TYPE_HIJO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Tipo d documento hijo
+'),
+        "AUTO_INCREMENT_NUMBER_HIJO":decimal (sourcetypeid = '2', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '38', description = 'Nro del autoincremental del permiso hijo
+'),
+        "CANTIDAD_HIJOS":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Cantidad total permisos de trabajo hijos
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los hijos de los permisos de trabajo.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_PERMISO_HIJO"(
+        I18N co
+        CONSTRAINTS (
+             ADD "PERMISO_KEY_HIJO" (any) OPT ANY
+             ADD "PERMISO_ID_HIJO" (any) OPT ANY
+             ADD "PERMISO_KEY" (any) OPT ANY
+             ADD "PERMISO_ID" (any) OPT ANY
+             ADD "AUTO_INCREMENT_DISPLAY_PADRE" (any) OPT ANY
+             ADD "AUTO_INCREMENT_NUMBER_PADRE" (any) OPT ANY
+             ADD "AUTO_INCREMENT_PREFIX_PADRE" (any) OPT ANY
+             ADD "DOCUMENT_NO_HIJO" (any) OPT ANY
+             ADD "AUTO_INCREMENT_DISPLAY_HIJO" (any) OPT ANY
+             ADD "STATUS_HIJO" (any) OPT ANY
+             ADD "DOCUMENT_TYPE_HIJO" (any) OPT ANY
+             ADD "AUTO_INCREMENT_NUMBER_HIJO" (any) OPT ANY
+             ADD "CANTIDAD_HIJOS" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("AUTO_INCREMENT_DISPLAY_HIJO", "AUTO_INCREMENT_DISPLAY_PADRE", "AUTO_INCREMENT_NUMBER_HIJO", "AUTO_INCREMENT_NUMBER_PADRE", "AUTO_INCREMENT_PREFIX_PADRE", "CANTIDAD_HIJOS", "DOCUMENT_NO_HIJO", "DOCUMENT_TYPE_HIJO", "ORIGEN", "PERMISO_ID", "PERMISO_ID_HIJO", "PERMISO_KEY", "PERMISO_KEY_HIJO", "STATUS_HIJO", cb
+        )
+        WRAPPER (jdbc "VM_PERMISO_HIJO")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_permiso_v I18N co (
+        "PT_KEY":int (autoincrement, notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "ID_PERMISO":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "AREA_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM AREA
+'),
+        "TIPO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM TIPO
+'),
+        "ESTADO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM ESTADO
+'),
+        "EMPRESA_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM EMPRESA
+'),
+        "USUARIO_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM USUARIO
+'),
+        "AR_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM AR
+'),
+        "FECHA_KEY_CREA":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de creacion del PT
+'),
+        "FECHA_CREA":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha de creacion del PT
+'),
+        "FECHA_KEY_PROGRAMACION_PT":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de Programacion del PT
+'),
+        "FECHA_PROGRAMACION_PT":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha de Programacion del PT
+'),
+        "FECHA_KEY_COMIENZO":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de inicio del PT
+'),
+        "FECHA_COMIENZO":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha de inicio del PT
+'),
+        "FECHA_KEY_FINALIZACION":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM FECHA que identifica la Fecha de finalizacion del PT
+'),
+        "FECHA_FINALIZACION":localdate (notnull, sourcetypeid = '91', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Fecha de finalizacion del PT
+'),
+        "DESC_PERMISO":text (sourcetypeid = '-9', sourcetypesize = '1000', description = 'Descripción
+'),
+        "ESPECIALIDAD":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripcion especialidad
+'),
+        "DURACION":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Minutos de diferencia entre la fecha de inicio y la fecha de finalizacion del permiso de trabajo
+'),
+        "NO_EJECUTANTES":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Cantidad de ejecutantes
+'),
+        "COMPLETE_WORK":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Tareas completas
+'),
+        "LONGITUD":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Longitud
+'),
+        "LATITUD":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Latitud
+'),
+        "OBSERVACIONES":text (sourcetypeid = '-9', sourcetypesize = '4000', description = 'Observaciones
+'),
+        "EVALUACION_RIESGO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Evaluación Riesgo'),
+        "ORIGEN":text (notnull, sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        "TOTAL_PERMISOS_TRABAJO":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'total de permisos de trabajo identificados
+'),
+        "TOTAL_PERMISOS_CRITICOS":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'total de permisos de trabajo criticos identificados
+'),
+        "TOTAL_PERMISOS_EMERGENTES":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'total de permisos de trabajo emergentes identificados
+'),
+        "TOTAL_PERMISOS_EJECUTANTES":int (sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'total de permisos de trabajo ejecutados identificados
+'),
+        "NUMERO_PERMISO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Numero del Permiso'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los permisos de trabajo.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD bv_syn_dmpd5_permiso_v(
+        I18N co
+        CONSTRAINTS (
+             ADD "PT_KEY" (any) OPT ANY
+             ADD "ID_PERMISO" (any) OPT ANY
+             ADD "AREA_KEY" (any) OPT ANY
+             ADD "TIPO_KEY" (any) OPT ANY
+             ADD "ESTADO_KEY" (any) OPT ANY
+             ADD "EMPRESA_KEY" (any) OPT ANY
+             ADD "USUARIO_KEY" (any) OPT ANY
+             ADD "AR_KEY" (any) OPT ANY
+             ADD "FECHA_KEY_CREA" (any) OPT ANY
+             ADD "FECHA_CREA" (any) OPT ANY
+             ADD "FECHA_KEY_PROGRAMACION_PT" (any) OPT ANY
+             ADD "FECHA_PROGRAMACION_PT" (any) OPT ANY
+             ADD "FECHA_KEY_COMIENZO" (any) OPT ANY
+             ADD "FECHA_COMIENZO" (any) OPT ANY
+             ADD "FECHA_KEY_FINALIZACION" (any) OPT ANY
+             ADD "FECHA_FINALIZACION" (any) OPT ANY
+             ADD "DESC_PERMISO" (any) OPT ANY
+             ADD "ESPECIALIDAD" (any) OPT ANY
+             ADD "DURACION" (any) OPT ANY
+             ADD "NO_EJECUTANTES" (any) OPT ANY
+             ADD "COMPLETE_WORK" (any) OPT ANY
+             ADD "LONGITUD" (any) OPT ANY
+             ADD "LATITUD" (any) OPT ANY
+             ADD "OBSERVACIONES" (any) OPT ANY
+             ADD "EVALUACION_RIESGO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD "TOTAL_PERMISOS_TRABAJO" (any) OPT ANY
+             ADD "TOTAL_PERMISOS_CRITICOS" (any) OPT ANY
+             ADD "TOTAL_PERMISOS_EMERGENTES" (any) OPT ANY
+             ADD "TOTAL_PERMISOS_EJECUTANTES" (any) OPT ANY
+             ADD "NUMERO_PERMISO" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("AREA_KEY", "AR_KEY", "COMPLETE_WORK", "DESC_PERMISO", "DURACION", "EMPRESA_KEY", "ESPECIALIDAD", "ESTADO_KEY", "EVALUACION_RIESGO", "FECHA_COMIENZO", "FECHA_CREA", "FECHA_FINALIZACION", "FECHA_KEY_COMIENZO", "FECHA_KEY_CREA", "FECHA_KEY_FINALIZACION", "FECHA_KEY_PROGRAMACION_PT", "FECHA_PROGRAMACION_PT", "ID_PERMISO", "LATITUD", "LONGITUD", "NO_EJECUTANTES", "NUMERO_PERMISO", "OBSERVACIONES", "ORIGEN", "PT_KEY", "TIPO_KEY", "TOTAL_PERMISOS_CRITICOS", "TOTAL_PERMISOS_EJECUTANTES", "TOTAL_PERMISOS_EMERGENTES", "TOTAL_PERMISOS_TRABAJO", "USUARIO_KEY", cb
+        )
+        WRAPPER (jdbc bv_syn_dmpd5_permiso_v)
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_ref_pt_cer_v I18N co (
+        "PT_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación TH_PERMISO relacionado
+'),
+        "CER_KEY":int (notnull, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación TH_CERTIFICADO relacionado
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información con la relación entre los permisos de trabajo y los Certificados.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_REF_PT_CER"(
+        I18N co
+        CONSTRAINTS (
+             ADD "PT_KEY" (any) OPT ANY
+             ADD "CER_KEY" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("CER_KEY", "ORIGEN", "PT_KEY", cb
+        )
+        WRAPPER (jdbc "VM_REF_PT_CER")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_tipo_ais_v I18N co (
+        "TIPO_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_TIPO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_TIPO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los tipos de Aislamientos.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_TIPO_AIS"(
+        I18N co
+        CONSTRAINTS (
+             ADD "TIPO_KEY" (any) OPT ANY
+             ADD "COD_TIPO" (any) OPT ANY
+             ADD "DESC_TIPO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("COD_TIPO", "DESC_TIPO", "ORIGEN", "TIPO_KEY", cb
+        )
+        WRAPPER (jdbc "VM_TIPO_AIS")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_tipo_cer_v I18N co (
+        "TIPO_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_TIPO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_TIPO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción tipo
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los tipos de Certificados.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_TIPO_CER"(
+        I18N co
+        CONSTRAINTS (
+             ADD "TIPO_KEY" (any) OPT ANY
+             ADD "COD_TIPO" (any) OPT ANY
+             ADD "DESC_TIPO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("COD_TIPO", "DESC_TIPO", "ORIGEN", "TIPO_KEY", cb
+        )
+        WRAPPER (jdbc "VM_TIPO_CER")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_tipo_pt_v I18N co (
+        "TIPO_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_TIPO":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Identificador Unico fuente de datos
+'),
+        "DESC_TIPO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Descripción
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los tipos de permisos de trabajo.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_TIPO_PT"(
+        I18N co
+        CONSTRAINTS (
+             ADD "TIPO_KEY" (any) OPT ANY
+             ADD "COD_TIPO" (any) OPT ANY
+             ADD "DESC_TIPO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("COD_TIPO", "DESC_TIPO", "ORIGEN", "TIPO_KEY", cb
+        )
+        WRAPPER (jdbc "VM_TIPO_PT")
+    );
+
+CREATE OR REPLACE TABLE bv_syn_dmpd5_usuario_v I18N co (
+        "USUARIO_KEY":int (notnull, autoincrement, sourcetypeid = '4', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '10', description = 'Clave Unica de Identificación DIM
+'),
+        "COD_USUARIO":text (sourcetypeid = '-9', sourcetypesize = '100', description = 'Cuenta de correo
+'),
+        "DESC_USUARIO":text (sourcetypeid = '-9', sourcetypesize = '255', description = 'Nombre de Usuario creacion
+'),
+        "ORIGEN":text (sourcetypeid = '-9', sourcetypesize = '50', description = 'Nombre de origen de datos
+'),
+        cb:long (sourcetypeid = '-5', sourcetyperadix = '10', sourcetypedecimals = '0', sourcetypesize = '19', description = 'Conteo')
+    )
+    FOLDER = '/01 - connectivity/02 - base views/synapse/dmpd5'
+    DESCRIPTION = 'Vista base que contiene la información de los usuarios de creación de los permisos de trabajo.'
+    CACHE OFF
+    TIMETOLIVEINCACHE DEFAULT
+    ADD SEARCHMETHOD "VM_USUARIO"(
+        I18N co
+        CONSTRAINTS (
+             ADD "USUARIO_KEY" (any) OPT ANY
+             ADD "COD_USUARIO" (any) OPT ANY
+             ADD "DESC_USUARIO" (any) OPT ANY
+             ADD "ORIGEN" (any) OPT ANY
+             ADD cb (any) OPT ANY
+        )
+        OUTPUTLIST ("COD_USUARIO", "DESC_USUARIO", "ORIGEN", "USUARIO_KEY", cb
+        )
+        WRAPPER (jdbc "VM_USUARIO")
+    );
+
+
+
+# ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+EXIT SINGLE USER MODE;

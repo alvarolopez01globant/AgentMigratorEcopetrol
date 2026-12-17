@@ -1,0 +1,605 @@
+{
+    "properties": {
+        "activities": [
+            {
+                "name": "NB_Upsert_Metadata",
+                "description": "El presente notebook automatiza el proceso de consolidación de metadatos técnicos definidos en un archivo de configuración YAML...",
+                "type": "TridentNotebook",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "notebookId": "c2e01611-b827-487e-a081-a34c39de080a",
+                    "workspaceId": "837ab8c5-cc8d-46a7-bf41-001a97143846",
+                    "parameters": {
+                        "config_file_path": {
+                            "value": {
+                                "value": "@pipeline().parameters.config_file_path",
+                                "type": "Expression"
+                            },
+                            "type": "string"
+                        },
+                        "metadata_table_name": {
+                            "value": {
+                                "value": "@pipeline().parameters.metadata_table_name",
+                                "type": "Expression"
+                            },
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "LK_Get_Metadata_Values",
+                "description": "La actividad LK_Get_Metadata_Values corresponde a un componente de tipo Lookup...",
+                "type": "Lookup",
+                "dependsOn": [
+                    {
+                        "activity": "NB_Upsert_Metadata",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "source": {
+                        "type": "LakehouseTableSource"
+                    },
+                    "firstRowOnly": false,
+                    "datasetSettings": {
+                        "annotations": [],
+                        "linkedService": {
+                            "name": "lh_brz_gestion_operativa",
+                            "properties": {
+                                "annotations": [],
+                                "type": "Lakehouse",
+                                "typeProperties": {
+                                    "workspaceId": "837ab8c5-cc8d-46a7-bf41-001a97143846",
+                                    "artifactId": "14540e58-45d8-49a9-826f-80c1e7a035b2",
+                                    "rootFolder": "Tables"
+                                }
+                            }
+                        },
+                        "type": "LakehouseTable",
+                        "schema": [],
+                        "typeProperties": {
+                            "schema": "dbo",
+                            "table": {
+                                "value": "@pipeline().parameters.metadata_table_name",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "name": "FL_Active_Sources",
+                "description": "La actividad FL_Active_Sources corresponde a un componente de tipo Filter...",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "LK_Get_Metadata_Values",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('LK_Get_Metadata_Values').output.value",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@equals(item().CopyEnabled, true)",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "SV_Get_Current_Date",
+                "description": "La actividad SV_Get_Current_Date corresponde a un componente de tipo SetVariable...",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "FL_Active_Sources",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "variableName": "var_current_date",
+                    "value": {
+                        "value": "@formatDateTime(addHours(utcNow(), -5), 'yyyy/MM/dd')",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "SV_Get_Current_Datetime",
+                "description": "La actividad SV_Get_Current_Datetime corresponde a un componente de tipo SetVariable...",
+                "type": "SetVariable",
+                "dependsOn": [
+                    {
+                        "activity": "FL_Active_Sources",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "variableName": "var_current_datetime",
+                    "value": {
+                        "value": "@formatDateTime(addHours(utcNow(), -5), 'yyyyMMdd_HHmmss')",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "FE_Source_Ingest_Bronze",
+                "description": "La actividad FE_Source_Ingest_Bronze corresponde a un componente de tipo ForEach...",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "SV_Get_Current_Date",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "SV_Get_Current_Datetime",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('FL_Active_Sources').output.Value",
+                        "type": "Expression"
+                    },
+                    "batchCount": 3,
+                    "activities": [
+                        {
+                            "name": "SW_Data_Loading_Behavior",
+                            "description": "La actividad SW_Data_Loading_Behavior corresponde a un componente de tipo Switch...",
+                            "type": "Switch",
+                            "dependsOn": [],
+                            "typeProperties": {
+                                "on": {
+                                    "value": "@item().DataLoadingBehavior",
+                                    "type": "Expression"
+                                },
+                                "cases": [
+                                    {
+                                        "value": "FullLoad",
+                                        "activities": [
+                                            {
+                                                "name": "CD_Ingest_To_Bronze_Full",
+                                                "description": "Transfiere todos los registros...",
+                                                "type": "Copy",
+                                                "dependsOn": [],
+                                                "policy": {
+                                                    "timeout": "0.12:00:00",
+                                                    "retry": 0,
+                                                    "retryIntervalInSeconds": 30,
+                                                    "secureOutput": false,
+                                                    "secureInput": false
+                                                },
+                                                "typeProperties": {
+                                                    "source": {
+                                                        "type": "SqlServerSource",
+                                                        "sqlReaderQuery": {
+                                                            "value": "@item().SourceSelectQuery",
+                                                            "type": "Expression"
+                                                        },
+                                                        "queryTimeout": "00:03:00",
+                                                        "partitionOption": "None",
+                                                        "datasetSettings": {
+                                                            "annotations": [],
+                                                            "type": "SqlServerTable",
+                                                            "schema": [],
+                                                            "typeProperties": {
+                                                                "database": "dbaeuecpprdrondas"
+                                                            },
+                                                            "externalReferences": {
+                                                                "connection": "b1be35bd-2892-467f-b216-2e1eb9fa8762"
+                                                            }
+                                                        }
+                                                    },
+                                                    "sink": {
+                                                        "type": "ParquetSink",
+                                                        "storeSettings": {
+                                                            "type": "AzureBlobStorageWriteSettings"
+                                                        },
+                                                        "formatSettings": {
+                                                            "type": "ParquetWriteSettings",
+                                                            "enableVertiParquet": true
+                                                        },
+                                                        "datasetSettings": {
+                                                            "annotations": [],
+                                                            "linkedService": {
+                                                                "name": "lh_brz_gestion_operativa",
+                                                                "properties": {
+                                                                    "annotations": [],
+                                                                    "type": "Lakehouse",
+                                                                    "typeProperties": {
+                                                                        "workspaceId": "837ab8c5-cc8d-46a7-bf41-001a97143846",
+                                                                        "artifactId": "14540e58-45d8-49a9-826f-80c1e7a035b2",
+                                                                        "rootFolder": "Files"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "type": "Parquet",
+                                                            "typeProperties": {
+                                                                "location": {
+                                                                    "type": "LakehouseLocation",
+                                                                    "fileName": {
+                                                                        "value": "@concat(item().SinkFileName, '_full_', replace(variables('var_current_date'), '/', ''), '.parquet')",
+                                                                        "type": "Expression"
+                                                                    },
+                                                                    "folderPath": {
+                                                                        "value": "@concat(item().SinkDirectory,'/Full/',variables('var_current_date'))",
+                                                                        "type": "Expression"
+                                                                    }
+                                                                },
+                                                                "compressionCodec": "snappy"
+                                                            },
+                                                            "schema": []
+                                                        }
+                                                    },
+                                                    "enableStaging": false,
+                                                    "translator": {
+                                                        "type": "TabularTranslator",
+                                                        "typeConversion": true,
+                                                        "typeConversionSettings": {
+                                                            "allowDataTruncation": false,
+                                                            "treatBooleanAsNumber": false
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "name": "Nb_Update_Metadata_Postscript_Full",
+                                                "description": "La actividad NB_Update_Metadata_Postscript_Full corresponde a un componente de tipo Notebook...",
+                                                "type": "TridentNotebook",
+                                                "dependsOn": [
+                                                    {
+                                                        "activity": "CD_Ingest_To_Bronze_Full",
+                                                        "dependencyConditions": [
+                                                            "Succeeded"
+                                                        ]
+                                                    }
+                                                ],
+                                                "policy": {
+                                                    "timeout": "0.12:00:00",
+                                                    "retry": 0,
+                                                    "retryIntervalInSeconds": 30,
+                                                    "secureOutput": false,
+                                                    "secureInput": false
+                                                },
+                                                "typeProperties": {
+                                                    "notebookId": "2b8b87b7-8894-49a5-9ba1-bfb6345e4714",
+                                                    "workspaceId": "837ab8c5-cc8d-46a7-bf41-001a97143846",
+                                                    "parameters": {
+                                                        "source_id": {
+                                                            "value": {
+                                                                "value": "@item().Id",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "int"
+                                                        },
+                                                        "sink_directory": {
+                                                            "value": {
+                                                                "value": "@concat(item().SinkDirectory,'/Full/',variables('var_current_date'))",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        },
+                                                        "sink_file_name": {
+                                                            "value": {
+                                                                "value": "@concat(item().SinkFileName, '_full_',   replace(variables('var_current_date'), '/', ''),    '.parquet')",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        },
+                                                        "watermark_column_name": {
+                                                            "value": {
+                                                                "value": "@item().WatermarkColumnName",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        },
+                                                        "metadata_table_name": {
+                                                            "value": {
+                                                                "value": "@pipeline().parameters.metadata_table_name",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        },
+                                                        "data_loading_behavior": {
+                                                            "value": {
+                                                                "value": "@item().DataLoadingBehavior",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "value": "DeltaLoad",
+                                        "activities": [
+                                            {
+                                                "name": "GM_exists_table",
+                                                "description": "La actividad GM_exists_table corresponde a un componente de tipo GetMetadata...",
+                                                "type": "GetMetadata",
+                                                "dependsOn": [],
+                                                "policy": {
+                                                    "timeout": "0.12:00:00",
+                                                    "retry": 0,
+                                                    "retryIntervalInSeconds": 30,
+                                                    "secureOutput": false,
+                                                    "secureInput": false
+                                                },
+                                                "typeProperties": {
+                                                    "fieldList": [
+                                                        "exists"
+                                                    ],
+                                                    "datasetSettings": {
+                                                        "annotations": [],
+                                                        "linkedService": {
+                                                            "name": "lh_brz_gestion_operativa",
+                                                            "properties": {
+                                                                "annotations": [],
+                                                                "type": "Lakehouse",
+                                                                "typeProperties": {
+                                                                    "workspaceId": "837ab8c5-cc8d-46a7-bf41-001a97143846",
+                                                                    "artifactId": "14540e58-45d8-49a9-826f-80c1e7a035b2",
+                                                                    "rootFolder": "Files"
+                                                                }
+                                                            }
+                                                        },
+                                                        "type": "Binary",
+                                                        "typeProperties": {
+                                                            "location": {
+                                                                "type": "LakehouseLocation",
+                                                                "folderPath": {
+                                                                    "value": "@item().SinkDirectory",
+                                                                    "type": "Expression"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "storeSettings": {
+                                                        "type": "AzureBlobStorageReadSettings",
+                                                        "recursive": true,
+                                                        "enablePartitionDiscovery": false
+                                                    },
+                                                    "formatSettings": {
+                                                        "type": "BinaryReadSettings"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "name": "CD_Ingest_To_Bronze_Delta",
+                                                "description": "La actividad CD_Ingest_To_Bronze_Delta corresponde a un componente de tipo Copy...",
+                                                "type": "Copy",
+                                                "dependsOn": [
+                                                    {
+                                                        "activity": "GM_exists_table",
+                                                        "dependencyConditions": [
+                                                            "Succeeded"
+                                                        ]
+                                                    }
+                                                ],
+                                                "policy": {
+                                                    "timeout": "0.12:00:00",
+                                                    "retry": 0,
+                                                    "retryIntervalInSeconds": 30,
+                                                    "secureOutput": false,
+                                                    "secureInput": false
+                                                },
+                                                "typeProperties": {
+                                                    "source": {
+                                                        "type": "SqlServerSource",
+                                                        "sqlReaderQuery": {
+                                                            "value": "@{item().SourceSelectQuery}\nAND @{item().WatermarkColumnName} >= '@{item().WatermarkColumnStartValue}'",
+                                                            "type": "Expression"
+                                                        },
+                                                        "partitionOption": "None",
+                                                        "datasetSettings": {
+                                                            "annotations": [],
+                                                            "type": "SqlServerTable",
+                                                            "schema": [],
+                                                            "typeProperties": {
+                                                                "database": "dbaeuecpprdrondas"
+                                                            },
+                                                            "externalReferences": {
+                                                                "connection": "b1be35bd-2892-467f-b216-2e1eb9fa8762"
+                                                            }
+                                                        }
+                                                    },
+                                                    "sink": {
+                                                        "type": "ParquetSink",
+                                                        "storeSettings": {
+                                                            "type": "AzureBlobStorageWriteSettings"
+                                                        },
+                                                        "formatSettings": {
+                                                            "type": "ParquetWriteSettings",
+                                                            "enableVertiParquet": true
+                                                        },
+                                                        "datasetSettings": {
+                                                            "annotations": [],
+                                                            "linkedService": {
+                                                                "name": "lh_brz_gestion_operativa",
+                                                                "properties": {
+                                                                    "annotations": [],
+                                                                    "type": "Lakehouse",
+                                                                    "typeProperties": {
+                                                                        "workspaceId": "837ab8c5-cc8d-46a7-bf41-001a97143846",
+                                                                        "artifactId": "14540e58-45d8-49a9-826f-80c1e7a035b2",
+                                                                        "rootFolder": "Files"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "type": "Parquet",
+                                                            "typeProperties": {
+                                                                "location": {
+                                                                    "type": "AzureBlobStorageLocation",
+                                                                    "fileName": {
+                                                                        "value": "@concat(item().SinkFileName, if(activity('GM_exists_table').output.exists, '_incremental_', '_inicial_'), formatDateTime(addHours(utcNow(), -5), 'yyyyMMdd_HHmmss'), '.parquet')",
+                                                                        "type": "Expression"
+                                                                    },
+                                                                    "folderPath": {
+                                                                        "value": "@concat(item().SinkDirectory, if(activity('GM_exists_table').output.exists, '/Incremental/', '/Inicial/'), variables('var_current_date'))",
+                                                                        "type": "Expression"
+                                                                    },
+                                                                    "container": "empty"
+                                                                },
+                                                                "compressionCodec": "snappy"
+                                                            },
+                                                            "schema": []
+                                                        }
+                                                    },
+                                                    "enableStaging": false,
+                                                    "translator": {
+                                                        "type": "TabularTranslator",
+                                                        "typeConversion": true,
+                                                        "typeConversionSettings": {
+                                                            "allowDataTruncation": false,
+                                                            "treatBooleanAsNumber": false
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "name": "NB_Update_Watermark",
+                                                "description": "La actividad NB_Update_Metadata_Postscript_Delta corresponde a un componente de tipo Notebook...",
+                                                "type": "TridentNotebook",
+                                                "dependsOn": [
+                                                    {
+                                                        "activity": "CD_Ingest_To_Bronze_Delta",
+                                                        "dependencyConditions": [
+                                                            "Succeeded"
+                                                        ]
+                                                    }
+                                                ],
+                                                "policy": {
+                                                    "timeout": "0.12:00:00",
+                                                    "retry": 0,
+                                                    "retryIntervalInSeconds": 30,
+                                                    "secureOutput": false,
+                                                    "secureInput": false
+                                                },
+                                                "typeProperties": {
+                                                    "notebookId": "2b8b87b7-8894-49a5-9ba1-bfb6345e4714",
+                                                    "workspaceId": "837ab8c5-cc8d-46a7-bf41-001a97143846",
+                                                    "parameters": {
+                                                        "source_id": {
+                                                            "value": {
+                                                                "value": "@item().Id",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "int"
+                                                        },
+                                                        "sink_directory": {
+                                                            "value": {
+                                                                "value": "@concat(item().SinkDirectory, if(activity('GM_exists_table').output.exists, '/Incremental/', '/Inicial/'), variables('var_current_date'))",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        },
+                                                        "sink_file_name": {
+                                                            "value": {
+                                                                "value": "@concat(item().SinkFileName, if(activity('GM_exists_table').output.exists, '_incremental_', '_inicial_'), variables('var_current_datetime'),    '.parquet')",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        },
+                                                        "watermark_column_name": {
+                                                            "value": {
+                                                                "value": "@item().WatermarkColumnName",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        },
+                                                        "metadata_table_name": {
+                                                            "value": {
+                                                                "value": "@pipeline().parameters.metadata_table_name",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        },
+                                                        "data_loading_behavior": {
+                                                            "value": {
+                                                                "value": "@item().DataLoadingBehavior",
+                                                                "type": "Expression"
+                                                            },
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "defaultActivities": [
+                                    {
+                                        "name": "Fail1",
+                                        "type": "Fail",
+                                        "dependsOn": [],
+                                        "typeProperties": {
+                                            "message": "Invalid Load Type",
+                                            "errorCode": "404"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "parameters": {
+            "config_file_path": {
+                "type": "string",
+                "defaultValue": "/lakehouse/default/Files/Ecopetrol/RONDAS/ArchivosConfiguracion/rondas_config_metadata.yml"
+            },
+            "metadata_table_name": {
+                "type": "string",
+                "defaultValue": "rondas_config_metadata"
+            }
+        },
+        "variables": {
+            "var_current_date": {
+                "type": "String"
+            },
+            "var_current_datetime": {
+                "type": "String"
+            }
+        }
+    }
+}

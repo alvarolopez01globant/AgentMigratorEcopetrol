@@ -1,0 +1,14 @@
+[
+    {
+        "name": "Ecopetrol_brz",
+        "path": "/Files",
+        "target": {
+            "type": "OneLake",
+            "oneLake": {
+                "path": "Files/Ecopetrol",
+                "itemId": "14540e58-45d8-49a9-826f-80c1e7a035b2",
+                "workspaceId": "837ab8c5-cc8d-46a7-bf41-001a97143846"
+            }
+        }
+    }
+]

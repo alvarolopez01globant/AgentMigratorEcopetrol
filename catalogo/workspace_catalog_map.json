@@ -1,0 +1,198 @@
+{
+    "activosconsocios": {
+        "subdomain_official": "Activos Con Socios",
+        "workspace": "WS-FB-DEV-ActivosConSocios-GLB"
+    },
+    "aprovisionamientodebienesyservicios": {
+        "subdomain_official": "Aprovisionamiento De Bienes Y Servicios",
+        "workspace": "WS-FB-DEV-Abastecimiento-GLB"
+    },
+    "balanceenergetico": {
+        "subdomain_official": "Balance Energético",
+        "workspace": "WS-FB-DEVQA-GestionEnergia"
+    },
+    "balancedelacadena": {
+        "subdomain_official": "Balancedelacadena",
+        "workspace": "WS-FB-DEV-BalancedelaCadena-GLB"
+    },
+    "comprasyventasnacionalesdehidrocarburos": {
+        "subdomain_official": "Compras Y Ventas Nacionales De Hidrocarburos",
+        "workspace": "WS-FB-DEV-Esenttia-GLB"
+    },
+    "compromisoybienestar": {
+        "subdomain_official": "Compromiso Y Bienestar",
+        "workspace": "WS-FB-DEVQA-CompromisoBienestar"
+    },
+    "contabilidadgeneral": {
+        "subdomain_official": "Contabilidad General",
+        "workspace": "WS-FB-DEV-ContabilidadGeneral-GLB"
+    },
+    "costos": {
+        "subdomain_official": "Costos",
+        "workspace": "WS-FB-DEV-Costos-GLB"
+    },
+    "ctiinnovacion": {
+        "subdomain_official": "Cti / Innovación",
+        "workspace": "WS-FB-DEV-InnovacionPortafolio-GLB"
+    },
+    "desempenoempresarial": {
+        "subdomain_official": "Desempeño Empresarial",
+        "workspace": "WS-FB-DEV-DesempenoEmpresarial-GLB"
+    },
+    "ejecucionlogisticaoperativa": {
+        "subdomain_official": "Ejecución Logística Operativa",
+        "workspace": "WS-FB-DEV-BalancedelaCadena-GLB"
+    },
+    "entidadescorporativas": {
+        "subdomain_official": "Entidades Corporativas",
+        "workspace": "WS-FB-DEVQA-DatosMaestros"
+    },
+    "evoluciondeltalento": {
+        "subdomain_official": "Evolución Del Talento",
+        "workspace": "WS-FB-DEV-PlaneacionDiseñoOrganizacional"
+    },
+    "geologiaygeofisica": {
+        "subdomain_official": "Geología Y Geofísica",
+        "workspace": "WS-FB-DEV-GeologiaGeofisica"
+    },
+    "gestiondeenergia": {
+        "subdomain_official": "Gestión De Energía",
+        "workspace": "WS-FB-DEVQA-GestionEnergia"
+    },
+    "gestiondeprocesosjudicialesyextrajudiciales": {
+        "subdomain_official": "Gestión De Procesos Judiciales Y Extrajudiciales",
+        "workspace": "WS-FB-DEV-JuridicaGobiernoCorporativo-GLB"
+    },
+    "gestiondetierras": {
+        "subdomain_official": "Gestión De Tierras",
+        "workspace": "WS-FB-DEV-GestionTierras-GLB"
+    },
+    "gestionoperativa": {
+        "subdomain_official": "Gestion Operativa",
+        "workspace": "WS-FB-DEV-GestionOperativa-GLB"
+    },
+    "gobiernocorporativoyasuntossocietarios": {
+        "subdomain_official": "Gobierno Corporativo Y Asuntos Societarios",
+        "workspace": "WS-FB-DEV-JuridicaGobiernoCorporativo-GLB"
+    },
+    "litigiosydefensajudicial": {
+        "subdomain_official": "Litigios Y Defensa Judicial",
+        "workspace": "WS-FB-DEV-JuridicaGobiernoCorporativo-GLB"
+    },
+    "medicionycalidaddelacadena": {
+        "subdomain_official": "Medición Y Calidad De La Cadena",
+        "workspace": "WS-FB-DEV-MedicionyCalidaddelaCadena-GLB"
+    },
+    "medicioncalidadybalancedesistemasdetransporte": {
+        "subdomain_official": "Medición, Calidad Y Balance De Sistemas De Transporte",
+        "workspace": "WS-FB-DEVQA-Transporte"
+    },
+    "perforacioncompletamiento": {
+        "subdomain_official": "Perforación Completamiento",
+        "workspace": "WS-FB-DEV-PerforacionCompletamiento-GLB"
+    },
+    "permisoslicenciasycumplimientoambiental": {
+        "subdomain_official": "Permisos, Licencias Y Cumplimiento Ambiental",
+        "workspace": "WS-FB-DEV-SeguridadProcesosRiesgosHSE-GLB"
+    },
+    "planeaciondelacadena": {
+        "subdomain_official": "Planeación De La Cadena",
+        "workspace": "WS-FB-DEV-PlaneaciondelaCadena-GLB"
+    },
+    "planeacionydesarrollosoluclogisticasoperativa": {
+        "subdomain_official": "Planeación Y Desarrollo Soluc Logísticas Operativa",
+        "workspace": "WS-FB-DEV-PlanYDeSolucLogisticasOper-GLB"
+    },
+    "porclasificar": {
+        "subdomain_official": "Por Clasificar",
+        "workspace": "WS-FB-DEV-TalentoHumano-GLB"
+    },
+    "portafoliodesempenoyseguimientodelasinversiones": {
+        "subdomain_official": "Portafolio - Desempeño Y Seguimiento De Las Inversiones",
+        "workspace": "WS-FB-DEV-PortafolioPlaneacion-GLB"
+    },
+    "portafolioplaneacion": {
+        "subdomain_official": "Portafolio - Planeación",
+        "workspace": "WS-FB-DEV-PortafolioPlaneacion-GLB"
+    },
+    "produccionyyacimientos": {
+        "subdomain_official": "Producción Y Yacimientos",
+        "workspace": "WS-FB-DEV-ProduccionYacimientos-GLB"
+    },
+    "programadordigital": {
+        "subdomain_official": "Programadordigital",
+        "workspace": "WS-FB-DEV-ProgramadorDigital-GLB"
+    },
+    "proyectosplaneacionypracticascomplementarias": {
+        "subdomain_official": "Proyectos - Planeación Y Prácticas Complementarias",
+        "workspace": "WS-FB-DEV-ProyectosOperativos-GLB"
+    },
+    "proyectosoperativos": {
+        "subdomain_official": "Proyectos Operativos",
+        "workspace": "WS-FB-DEV-ProyectosOperativos-GLB"
+    },
+    "reservas": {
+        "subdomain_official": "Reservas",
+        "workspace": "WS-FB-DEVQA-Reservas"
+    },
+    "seguimientofinancierodefiliales": {
+        "subdomain_official": "Seguimiento Financiero De Filiales",
+        "workspace": "WS-FB-DEV-Seguimiento FinancieroFiliales-GLB"
+    },
+    "abastecimiento": {
+        "subdomain_official": "Abastecimiento",
+        "workspace": "WS-FB-DEV-Abastecimiento-GLB"
+    },
+    "fuentes_transversales": {
+        "subdomain_official": "Fuentes Transversales",
+        "workspace": "WS-FB-DEV-FuentesTransversales-GLB"
+    },
+    "gestiondecontratosdeservicios": {
+        "subdomain_official": "Gestión de contratos de servicios",
+        "workspace": "WS-FB-DEVQA-Abastecimiento"
+    },
+    "gestiondeproveedores": {
+        "subdomain_official": "Gestión de proveedores",
+        "workspace": "WS-FB-DEVQA-Abastecimiento"
+    },
+    "programaciondelacadena": {
+        "subdomain_official": "Programación de la Cadena",
+        "workspace": "WS-FB-DEV-BalancedelaCadena-GLB"
+    },
+    "rentabilidad": {
+        "subdomain_official": "Rentabilidad",
+        "workspace": "WS-FB-DEV-Costos-GLB"
+    },
+    "gasentidades": {
+        "subdomain_official": "Gas (Entidades)",
+        "workspace": "WS-FB-DEVQA-GestionEnergia"
+    },
+    "gestiondeempleados": {
+        "subdomain_official": "Gestión de Empleados",
+        "workspace": "WS-FB-DEV-TalentoHumano-GLB"
+    },
+    "innovacion": {
+        "subdomain_official": "Innovación",
+        "workspace": "WS-FB-DEV-InnovacionPortafolio-GLB"
+    },
+    "dminventarios": {
+        "subdomain_official": "Aprovisionamiento De Bienes Y Servicios",
+        "workspace": "WS-FB-DEV-Abastecimiento-GLB"
+    },
+    "wellintegrity": {
+        "subdomain_official": "Perforación Completamiento",
+        "workspace": "WS-FB-DEV-PerforacionCompletamiento-GLB"
+    },
+    "well_integrity": {
+        "subdomain_official": "Perforación Completamiento",
+        "workspace": "WS-FB-DEV-PerforacionCompletamiento-GLB"
+    },
+    "dmrefinacion": {
+        "subdomain_official": "Gestion Operativa",
+        "workspace": "WS-FB-DEV-DM_Refinacion_Leg"
+    },
+    "refinacion": {
+        "subdomain_official": "Gestion Operativa",
+        "workspace": "WS-FB-DEV-DM_Refinacion_Leg"
+    }
+}
